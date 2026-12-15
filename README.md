@@ -1,26 +1,37 @@
-# Horizonte Navigator — Assistente complementar 0.3.0
+# Horizonte Navigator — desenvolvimento
 
-O Google Maps permanece como aplicativo real de navegação. O Horizonte adiciona um serviço Android opcional, habilitado manualmente pelo usuário.
+O Horizonte Navigator está sendo reconstruído para ser um navegador integrado com mapa aberto e painel de instrumentos inspirado em cockpit. O requisito de produto é não exigir pagamentos, assinaturas ou APIs comerciais para as funções essenciais.
 
-## Implementado nesta versão
-- Abre destinos no Google Maps usando URI nativo e alternativas compatíveis.
-- Serviço AccessibilityService limitado ao pacote oficial `com.google.android.apps.maps`.
-- Reage somente à mudança de janela para detectar quando o Maps entra em primeiro plano.
-- Ao detectar o Maps, emite aviso por voz e tenta publicar notificação.
-- Não lê o conteúdo das janelas, não captura destinos, não executa gestos, não toca em botões e não altera rotas.
-- Ativação manual nas configurações de Acessibilidade.
+## Estado desta branch
 
-## Como testar
-1. Instale o APK e abra Horizonte Navigator.
-2. Toque em **ATIVAR / CONFIGURAR ASSISTENTE**.
-3. Nas configurações de Acessibilidade, selecione Horizonte — Assistente do Google Maps e habilite. Leia o aviso do Android e confirme apenas se concordar.
-4. Volte ao Horizonte e confira se aparece “Assistente habilitado”.
-5. Digite um destino e toque em **NAVEGAR NO GOOGLE MAPS**.
-6. Ao abrir o Maps, o Horizonte deve emitir uma mensagem de voz e tentar exibir uma notificação. A permissão de notificações pode afetar a notificação, mas não a detecção nem o aviso de voz.
+Branch: `development/horizonte-cockpit-open-stack`
 
-## Limitações
-Esta é a primeira camada de acompanhamento do aplicativo Maps, não uma integração interna oficial. Ela detecta somente que o Maps está em primeiro plano. Não lê instruções de navegação, não conhece a rota ativa e não monitora trânsito, acidentes, roubos, bloqueios, obras, clima ou câmeras. Esses dados exigem fontes externas verificáveis e integração adicional. Eventos históricos não devem ser apresentados como alertas em tempo real.
+Primeira base técnica implementada:
+- MapLibre Native Android com renderizador OpenGL, para compatibilidade ampla com Android 11.
+- Estilo cartográfico OpenFreeMap, baseado em dados OpenStreetMap e sem chave comercial.
+- Painel inicial com leitura de velocidade e precisão obtidas do GPS do aparelho.
+- Indicador de rumo obtido do sensor de rotação do aparelho.
+- Centralização do mapa na última localização disponível.
+- Permissões de localização solicitadas ao usuário.
 
-O serviço não automatiza cliques nem altera a navegação. A permissão de Acessibilidade é sensível e permanece sob controle do usuário. Desativá-la nas configurações do Android interrompe o acompanhamento.
+## O que ainda não está implementado nesta branch
 
-Android mínimo API 23; teste previsto no Android 11. GitHub Actions gera o APK de depuração em cada push para `main`, artefato `HorizonteNavigator-debug-apk`. Não substitui serviços de emergência.
+- Planejamento de rotas e escolha entre alternativas.
+- Orientação curva a curva e voz de navegação.
+- Recálculo automático de rota.
+- Modos de transporte completos.
+- Camadas de trânsito, obras, bloqueios, acidentes e riscos.
+- Dados de segurança, clima, alagamentos e câmeras autorizadas.
+- GNSS multi-constelação com diagnóstico detalhado.
+- Pacotes offline e persistência de mapas.
+- Testes de campo no aparelho Android 11 do usuário.
+
+**Esta branch é desenvolvimento interno e não é um APK de entrega.** Nenhum build de desenvolvimento deve ser apresentado como o aplicativo completo solicitado.
+
+## Arquitetura e custos
+
+Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As fontes públicas podem impor limites, alterar condições ou ficar indisponíveis; o aplicativo deve informar falhas sem recorrer automaticamente a serviços pagos.
+
+## Build
+
+O workflow Android valida compilação, assinatura de teste e metadados do APK. Um build bem-sucedido prova apenas que o pacote foi compilado; não prova a conclusão das funções nem substitui testes no aparelho.
