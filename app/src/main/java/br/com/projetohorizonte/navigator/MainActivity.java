@@ -112,7 +112,6 @@ public class MainActivity extends Activity {
         root.addView(limits, lp);
 
         setContentView(scroll);
-        refreshCompanionStatus();
     }
 
     private void stylePanel(TextView view) {
