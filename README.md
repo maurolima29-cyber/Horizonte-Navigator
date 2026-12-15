@@ -1,36 +1,39 @@
 # Horizonte Navigator — desenvolvimento
 
-O Horizonte Navigator está sendo reconstruído para ser um navegador integrado com mapa aberto e painel de instrumentos inspirado em cockpit. O requisito de produto é não exigir pagamentos, assinaturas ou APIs comerciais para as funções essenciais.
+O Horizonte Navigator está sendo reconstruído como navegador integrado com mapa aberto e painel de instrumentos inspirado em cockpit. O requisito é não exigir pagamentos, assinaturas ou APIs comerciais para as funções essenciais.
 
 ## Estado desta branch
 
 Branch: `development/horizonte-cockpit-open-stack`
 
-Primeira base técnica implementada:
-- MapLibre Native Android com renderizador OpenGL, para compatibilidade ampla com Android 11.
-- Estilo cartográfico OpenFreeMap, baseado em dados OpenStreetMap e sem chave comercial.
-- Painel inicial com leitura de velocidade e precisão obtidas do GPS do aparelho.
-- Indicador de rumo obtido do sensor de rotação do aparelho.
-- Centralização do mapa na última localização disponível.
-- Permissões de localização solicitadas ao usuário.
+Implementado no código (aguardando compilação e validação desta etapa):
+- MapLibre Native Android com renderizador OpenGL.
+- Estilo cartográfico OpenFreeMap baseado em dados OpenStreetMap.
+- Painel inicial com velocidade e precisão obtidas do GPS e rumo obtido do sensor de rotação.
+- Centralização da posição.
+- Seleção de destino por endereço (busca pontual) ou toque prolongado no mapa.
+- Consulta de rotas ao motor aberto Valhalla, com até duas alternativas quando disponíveis.
+- Modos carro, motocicleta beta, pedestre e transporte multimodal experimental.
+- Comparação das opções por distância e duração estimada.
+- Desenho da rota selecionada no mapa.
+- Leitura local por voz da primeira instrução da rota.
 
-## O que ainda não está implementado nesta branch
+## O que ainda não está implementado
 
-- Planejamento de rotas e escolha entre alternativas.
-- Orientação curva a curva e voz de navegação.
-- Recálculo automático de rota.
-- Modos de transporte completos.
-- Camadas de trânsito, obras, bloqueios, acidentes e riscos.
-- Dados de segurança, clima, alagamentos e câmeras autorizadas.
-- GNSS multi-constelação com diagnóstico detalhado.
-- Pacotes offline e persistência de mapas.
+- Acompanhamento contínuo de todas as manobras, progressão automática e detecção de desvio.
+- Recálculo automático da rota.
+- Trânsito ao vivo, obras, bloqueios e acidentes.
+- Camadas de segurança com ocorrências confirmadas e estatísticas históricas separadas.
+- Clima, alagamentos e câmeras públicas autorizadas.
+- Diagnóstico GNSS multi-constelação detalhado.
+- Mapas e roteamento offline.
 - Testes de campo no aparelho Android 11 do usuário.
 
 **Esta branch é desenvolvimento interno e não é um APK de entrega.** Nenhum build de desenvolvimento deve ser apresentado como o aplicativo completo solicitado.
 
-## Arquitetura e custos
+## Fontes e custos
 
-Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As fontes públicas podem impor limites, alterar condições ou ficar indisponíveis; o aplicativo deve informar falhas sem recorrer automaticamente a serviços pagos.
+Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As APIs públicas Valhalla e Nominatim são gratuitas sob fair use, mas têm limites e não oferecem SLA. A API Nominatim exige no máximo 1 requisição por segundo para a aplicação inteira e proíbe autocomplete no cliente; a limitação local não garante escala multiusuário. O serviço Valhalla pede identificação X-Client-Id e contato prévio quando o app for publicado. A disponibilidade de transporte público depende de dados GTFS no servidor.
 
 ## Build
 
