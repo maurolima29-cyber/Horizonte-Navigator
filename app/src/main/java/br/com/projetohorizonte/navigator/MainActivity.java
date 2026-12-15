@@ -2,177 +2,171 @@ package br.com.projetohorizonte.navigator;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
-import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class MainActivity extends Activity {
+import org.maplibre.android.MapLibre;
+import org.maplibre.android.camera.CameraPosition;
+import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.maps.MapView;
+import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.Style;
+
+import java.util.Locale;
+
+public class MainActivity extends Activity implements SensorEventListener, LocationListener {
     private static final int LOCATION_REQUEST = 41;
-    private EditText destination;
-    private TextView status;
-    private TextView locationStatus;
+    private static final String MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+    private static final LatLng RIO_DEFAULT = new LatLng(-22.8529, -43.2530);
+
+    private MapView mapView;
+    private MapLibreMap map;
+    private SensorManager sensorManager;
+    private LocationManager locationManager;
+    private TextView speedValue;
+    private TextView headingValue;
+    private TextView gpsValue;
+    private TextView statusValue;
+    private Location lastLocation;
+    private boolean mapReady;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        buildScreen();
+        MapLibre.getInstance(this);
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        buildCockpit(state);
+        requestLocationIfNeeded();
     }
 
-    @Override protected void onResume() {
-        super.onResume();
-    }
-
-    private void buildScreen() {
-        ScrollView scroll = new ScrollView(this);
+    private void buildCockpit(Bundle state) {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 30, 28, 28);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackgroundColor(0xFFF3F6FA);
-        scroll.addView(root);
+        root.setBackgroundColor(Color.rgb(7, 17, 29));
 
-        TextView brand = new TextView(this);
-        brand.setText("HORIZONTE");
-        brand.setTextSize(28);
-        brand.setTextColor(0xFF173B63);
-        brand.setGravity(Gravity.CENTER);
-        root.addView(brand, match());
+        TextView title = new TextView(this);
+        title.setText("HORIZONTE  /  NAVEGAÇÃO");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(17);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setPadding(dp(16), dp(10), dp(16), dp(8));
+        title.setTypeface(null, 1);
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(46)));
 
-        TextView subtitle = new TextView(this);
-        subtitle.setText("ASSISTENTE COMPLEMENTAR DO GOOGLE MAPS");
-        subtitle.setTextSize(13);
-        subtitle.setTextColor(0xFF52677D);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(0, 4, 0, 22);
-        root.addView(subtitle, match());
+        LinearLayout instruments = new LinearLayout(this);
+        instruments.setOrientation(LinearLayout.HORIZONTAL);
+        instruments.setPadding(dp(8), dp(4), dp(8), dp(8));
+        instruments.setBackgroundColor(Color.rgb(12, 29, 46));
+        speedValue = instrument(instruments, "VELOCIDADE", "--", "km/h");
+        headingValue = instrument(instruments, "PROA", "---", "°");
+        gpsValue = instrument(instruments, "GPS", "AGUARD.", "");
+        root.addView(instruments, new LinearLayout.LayoutParams(-1, dp(82)));
 
-        TextView explanation = new TextView(this);
-        explanation.setText("O Google Maps continua sendo o navegador real. O Horizonte permite informar um destino, abrir a navegação e consultar a última localização conhecida mediante sua autorização. Esta versão não usa serviço de Acessibilidade.");
-        stylePanel(explanation);
-        root.addView(explanation, match());
+        FrameLayout mapFrame = new FrameLayout(this);
+        mapView = new MapView(this);
+        mapView.onCreate(state);
+        mapFrame.addView(mapView, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(mapFrame, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        TextView label = new TextView(this);
-        label.setText("Destino");
-        label.setTextSize(17);
-        label.setTextColor(0xFF172B40);
-        label.setPadding(0, 12, 0, 4);
-        root.addView(label, match());
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setPadding(dp(12), dp(8), dp(12), dp(10));
+        bottom.setBackgroundColor(Color.rgb(7, 17, 29));
 
-        destination = new EditText(this);
-        destination.setSingleLine(true);
-        destination.setHint("Digite o endereço ou destino");
-        destination.setTextSize(16);
-        destination.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        root.addView(destination, match());
+        statusValue = new TextView(this);
+        statusValue.setText("MAPA ABERTO • AGUARDANDO LOCALIZAÇÃO");
+        statusValue.setTextColor(Color.rgb(119, 210, 235));
+        statusValue.setTextSize(11);
+        statusValue.setGravity(Gravity.CENTER);
+        bottom.addView(statusValue, new LinearLayout.LayoutParams(-1, dp(25)));
 
-        Button route = new Button(this);
-        route.setText("NAVEGAR NO GOOGLE MAPS");
-        route.setOnClickListener(v -> openRoute());
-        LinearLayout.LayoutParams bp = match();
-        bp.topMargin = 12;
-        root.addView(route, bp);
+        Button center = new Button(this);
+        center.setText("CENTRALIZAR MINHA POSIÇÃO");
+        center.setOnClickListener(v -> centerOnUser());
+        bottom.addView(center, new LinearLayout.LayoutParams(-1, dp(48)));
+        root.addView(bottom, new LinearLayout.LayoutParams(-1, -2));
 
-        status = new TextView(this);
-        status.setText("Pronto para abrir o Google Maps.");
-        status.setTextSize(14);
-        status.setTextColor(0xFF34495E);
-        status.setPadding(0, 10, 0, 8);
-        root.addView(status, match());
+        setContentView(root);
 
-        Button location = new Button(this);
-        location.setText("CONSULTAR LOCALIZAÇÃO DO APARELHO");
-        location.setOnClickListener(v -> requestLocation());
-        root.addView(location, match());
-
-        locationStatus = new TextView(this);
-        locationStatus.setText("A localização só será consultada após sua autorização.");
-        locationStatus.setTextSize(13);
-        locationStatus.setTextColor(0xFF52677D);
-        locationStatus.setPadding(0, 8, 0, 12);
-        root.addView(locationStatus, match());
-
-        TextView limits = new TextView(this);
-        limits.setText("O QUE ESTA VERSÃO FAZ E NÃO FAZ\n\n✓ Abre a navegação no Google Maps real.\n✓ Detecta quando o Maps aparece em primeiro plano, se você ativar o serviço.\n✓ Emite um aviso de voz e uma notificação ao entrar no Maps.\n\nAinda não analisa trânsito, assaltos, acidentes, bloqueios, clima ou câmeras em tempo real. Não acompanha instruções de rota nem calcula desvios. Essas funções dependem de fontes de dados verificáveis e integrações futuras. Não substitui serviços de emergência.");
-        stylePanel(limits);
-        LinearLayout.LayoutParams lp = match();
-        lp.topMargin = 12;
-        root.addView(limits, lp);
-
-        setContentView(scroll);
+        mapView.getMapAsync(mapLibreMap -> {
+            map = mapLibreMap;
+            map.setStyle(new Style.Builder().fromUri(MAP_STYLE), style -> {
+                mapReady = true;
+                map.setCameraPosition(new CameraPosition.Builder()
+                        .target(RIO_DEFAULT).zoom(12.0).build());
+                statusValue.setText("MAPA ONLINE • OPENFREEMAP / OPENSTREETMAP");
+                if (lastLocation != null) centerOnUser();
+            });
+        });
     }
 
-    private void stylePanel(TextView view) {
-        view.setTextSize(14);
-        view.setTextColor(0xFF26394D);
-        view.setPadding(14, 14, 14, 14);
-        view.setBackgroundColor(0xFFE5EBF1);
+    private TextView instrument(LinearLayout parent, String label, String value, String unit) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setBackgroundColor(Color.rgb(20, 43, 64));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, dp(68), 1f);
+        cp.setMargins(dp(3), 0, dp(3), 0);
+        parent.addView(card, cp);
+
+        TextView heading = new TextView(this);
+        heading.setText(label);
+        heading.setTextColor(Color.rgb(150, 183, 205));
+        heading.setTextSize(10);
+        card.addView(heading);
+
+        TextView reading = new TextView(this);
+        reading.setText(value + (unit.isEmpty() ? "" : " " + unit));
+        reading.setTextColor(Color.WHITE);
+        reading.setTextSize(19);
+        reading.setTypeface(null, 1);
+        card.addView(reading);
+        return reading;
     }
 
-    private LinearLayout.LayoutParams match() {
-        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void openRoute() {
-        String target = destination.getText().toString().trim();
-        if (target.isEmpty()) {
-            destination.setError("Digite um destino");
-            return;
-        }
-
-        Uri navigationUri = Uri.parse("google.navigation:q=" + Uri.encode(target) + "&mode=d");
-        Intent mapsIntent = new Intent(Intent.ACTION_VIEW, navigationUri);
-        mapsIntent.setPackage("com.google.android.apps.maps");
-        try {
-            startActivity(mapsIntent);
-            status.setText("Solicitação enviada ao Google Maps.");
-            return;
-        } catch (ActivityNotFoundException ignored) {
-        } catch (Exception ignored) {
-        }
-
-        Uri webUri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination="
-                + Uri.encode(target) + "&travelmode=driving");
-        Intent webIntent = new Intent(Intent.ACTION_VIEW, webUri);
-        webIntent.setPackage("com.google.android.apps.maps");
-        try {
-            startActivity(webIntent);
-            status.setText("Rota enviada ao Google Maps.");
-            return;
-        } catch (Exception ignored) {
-        }
-
-        Intent genericIntent = new Intent(Intent.ACTION_VIEW,
-                Uri.parse("geo:0,0?q=" + Uri.encode(target)));
-        try {
-            startActivity(genericIntent);
-            status.setText("Rota enviada ao aplicativo de mapas disponível.");
-        } catch (Exception ex) {
-            status.setText("Não foi possível abrir um aplicativo de mapas. Verifique se o Google Maps está instalado e atualizado.");
-            Toast.makeText(this, "Nenhum aplicativo de mapas conseguiu abrir a rota.", Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void requestLocation() {
+    private void requestLocationIfNeeded() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                 checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            showLastLocation();
+            startLocation();
         } else {
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
+        }
+    }
+
+    private void startLocation() {
+        try {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1f, this);
+                Location recent = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+                if (recent != null) onLocationChanged(recent);
+            } else if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 5f, this);
+                Location recent = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+                if (recent != null) onLocationChanged(recent);
+            }
+        } catch (SecurityException ignored) {
+            gpsValue.setText("SEM ACESSO");
         }
     }
 
@@ -181,26 +175,73 @@ public class MainActivity extends Activity {
         if (requestCode == LOCATION_REQUEST) {
             boolean granted = false;
             for (int result : results) if (result == PackageManager.PERMISSION_GRANTED) granted = true;
-            if (granted) showLastLocation();
-            else locationStatus.setText("Localização não autorizada. A navegação no Google Maps continua disponível.");
+            if (granted) startLocation();
+            else {
+                gpsValue.setText("DESLIGADO");
+                statusValue.setText("LOCALIZAÇÃO NÃO AUTORIZADA • MAPA DISPONÍVEL");
+            }
         }
     }
 
-    private void showLastLocation() {
-        try {
-            LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
-            Location loc = null;
-            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
-            if (loc == null && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
-                loc = lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
-            if (loc == null) locationStatus.setText("Permissão concedida; ainda não há última localização disponível.");
-            else locationStatus.setText(String.format(java.util.Locale.US,
-                    "Última localização conhecida: %.5f, %.5f", loc.getLatitude(), loc.getLongitude()));
-        } catch (SecurityException ex) {
-            locationStatus.setText("Não foi possível consultar a localização.");
-        } catch (Exception ex) {
-            locationStatus.setText("Localização indisponível neste momento.");
+    @Override public void onLocationChanged(Location location) {
+        lastLocation = location;
+        if (location.hasSpeed()) speedValue.setText(String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f));
+        else speedValue.setText("-- km/h");
+        gpsValue.setText(location.hasAccuracy()
+                ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "ATIVO");
+        if (mapReady && map != null && map.getCameraPosition().zoom < 13.0) centerOnUser();
+        statusValue.setText("GPS ATIVO • PRECISÃO " +
+                (location.hasAccuracy() ? String.format(Locale.getDefault(), "%.0f m", location.getAccuracy()) : "N/D"));
+    }
+
+    private void centerOnUser() {
+        if (!mapReady || map == null) return;
+        LatLng target = lastLocation == null ? RIO_DEFAULT :
+                new LatLng(lastLocation.getLatitude(), lastLocation.getLongitude());
+        map.animateCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLngZoom(target, 16.0));
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (mapView != null) mapView.onResume();
+        Sensor rotation = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (rotation != null) sensorManager.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI);
+        else headingValue.setText("N/D");
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) startLocation();
+    }
+
+    @Override protected void onPause() {
+        if (mapView != null) mapView.onPause();
+        sensorManager.unregisterListener(this);
+        try { locationManager.removeUpdates(this); } catch (Exception ignored) { }
+        super.onPause();
+    }
+
+    @Override protected void onStart() { super.onStart(); if (mapView != null) mapView.onStart(); }
+    @Override protected void onStop() { if (mapView != null) mapView.onStop(); super.onStop(); }
+    @Override public void onLowMemory() { super.onLowMemory(); if (mapView != null) mapView.onLowMemory(); }
+    @Override protected void onDestroy() { if (mapView != null) mapView.onDestroy(); super.onDestroy(); }
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (mapView != null) mapView.onSaveInstanceState(out);
+    }
+
+    @Override public void onSensorChanged(SensorEvent event) {
+        if (event.sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+            float[] matrix = new float[9];
+            float[] orientation = new float[3];
+            SensorManager.getRotationMatrixFromVector(matrix, event.values);
+            SensorManager.getOrientation(matrix, orientation);
+            int degrees = (int) ((Math.toDegrees(orientation[0]) + 360.0) % 360.0);
+            headingValue.setText(String.format(Locale.getDefault(), "%03d °", degrees));
         }
+    }
+
+    @Override public void onAccuracyChanged(Sensor sensor, int accuracy) { }
+    @Override public void onStatusChanged(String provider, int status, Bundle extras) { }
+    @Override public void onProviderEnabled(String provider) { }
+    @Override public void onProviderDisabled(String provider) {
+        gpsValue.setText("INDISP.");
     }
 }
