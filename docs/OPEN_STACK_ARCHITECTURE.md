@@ -7,17 +7,20 @@ O produto não poderá exigir assinatura, chave comercial, cobrança por rota, h
 - Renderização cartográfica integrada: MapLibre Native Android (BSD-2-Clause).
 - Cartografia: OpenStreetMap / OpenMapTiles.
 - Estilo e tiles sem chave: OpenFreeMap (instância pública gratuita; termos e limites próprios).
-- Roteamento: OSRM e/ou Valhalla; avaliar uso público sob fair use e possibilidade de rotas offline.
-- Geocodificação: Nominatim, sem autocomplete e com respeito ao limite de uso e identificação do cliente.
+- Roteamento em desenvolvimento: Valhalla HTTP API pública da FOSSGIS, sem chave, acionada apenas por ação explícita do usuário; requer identificação X-Client-Id e fair use. Não há SLA e o acesso pode ser limitado. O motor é aberto e pode ser auto-hospedado, mas isso exigiria infraestrutura própria.
+- Geocodificação inicial: Nominatim público, somente busca pontual acionada pelo usuário, sem autocomplete, com User-Agent identificável e intervalo mínimo local de 1,1 s. A política limita a aplicação inteira a 1 req/s; este limitador local não garante escala multiusuário. Para distribuição ampla, substituir por geocodificador próprio/offline ou serviço público com política compatível.
 - Sensores: APIs Android locais (GNSS, rotação, bússola, acelerómetro/giroscópio quando presentes).
 - Voz: Android TextToSpeech inicialmente; avaliar modelos abertos locais depois.
 - Clima: Open-Meteo, sujeito às condições e limites publicados.
 - Segurança/ocorrências: fontes oficiais abertas com origem, data, cobertura e estado de verificação visíveis. Estatística histórica nunca será exibida como ocorrência ao vivo.
 
 ## Implementação iniciada na branch development/horizonte-cockpit-open-stack
-A primeira alteração substitui o formulário que apenas abria o Google Maps por uma tela Android nativa com MapLibre, mapa OpenFreeMap e painel visual de velocidade GNSS, precisão GPS e rumo da bússola. Ainda não é um produto concluído: não possui planejamento de rota, instruções curva a curva, alertas, camadas de segurança ou integração de clima.
+A primeira alteração substitui o formulário que apenas abria o Google Maps por uma tela Android nativa com MapLibre, mapa OpenFreeMap e painel visual de velocidade GNSS, precisão GPS e rumo da bússola. A segunda etapa adiciona seleção de destino por endereço ou toque prolongado no mapa, consulta de rota Valhalla com até duas alternativas, desenho da rota no mapa, comparação por distância/tempo e leitura por voz da primeira instrução. Isso ainda é prévia de rota, não navegação curva a curva contínua: faltam progressão automática das manobras, detecção de desvio e recálculo automático.
 
 ## Limitações técnicas e operacionais
+- A API pública Valhalla da FOSSGIS é uma demonstração gratuita sob fair use, sem SLA. Para aplicativo publicado, a documentação solicita contato prévio por GitHub Discussions e cabeçalho X-Client-Id identificando o aplicativo. A consulta só deve ocorrer após ação do usuário.
+- O serviço Valhalla calcula alternativas para origem/destino; alternativas podem não existir em certos percursos e não estão disponíveis para todos os tipos de rota. Transporte público depende de dados GTFS incorporados no servidor e pode não cobrir a região solicitada.
+- A busca Nominatim pública tem limite de no máximo uma solicitação por segundo para a aplicação inteira, exige identificação do cliente e proíbe autocomplete no cliente. O controle local no aparelho não garante limite global em um app multiusuário.
 - OpenFreeMap declara serviço público gratuito sem chave, mas sem SLA; offline é limitado a pacotes de até 3.000 tiles e 50 MB por solicitação, até quatro requisições paralelas, com User-Agent identificável.
 - Não usar tiles padrão do tile.openstreetmap.org para pré-carregamento/offline; a política oficial proíbe bulk download e offline nesse servidor.
 - OSRM público é demonstração com limites e sem garantia. A app deve mostrar indisponibilidade e não gerar cobrança como fallback.
@@ -43,3 +46,9 @@ A primeira alteração substitui o formulário que apenas abria o Google Maps po
 7. Recursos de segurança validam origem, timestamp e status.
 8. Nenhuma chave ou serviço com cobrança obrigatória.
 9. APK final único, completo e instalável; builds de desenvolvimento não serão apresentados ao usuário como entrega final.
+
+
+## Etapa de rotas implementada no código (ainda aguardando build e testes)
+- `RoutePlanner.java`: geocodificação pontual por Nominatim; POST para Valhalla; retorno de alternativas, distância, duração, geometria e passos; decodificação de polyline6 como fallback.
+- `MainActivity.java`: campo de destino, seleção de modo (carro, moto beta, pedestre, multimodal experimental), marcação por toque prolongado no mapa, botões de alternativas, desenho da rota e TextToSpeech local para a primeira instrução.
+- A fala atual é acionada pelo usuário e lê a primeira instrução da rota selecionada. Ainda não existe acompanhamento automático das próximas manobras nem recálculo após desvio.
