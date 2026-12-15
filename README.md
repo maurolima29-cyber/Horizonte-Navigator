@@ -1,16 +1,23 @@
-# Horizonte Navigator — protótipo Android 0.1.0
+# Horizonte Navigator — teste de integração com Google Maps 0.2.0
 
-Aplicativo Android inicial para teste em aparelho físico.
+## Objetivo desta versão
+O Google Maps permanece como aplicativo real de navegação. O Horizonte é um assistente complementar e envia o destino ao Google Maps instalado no aparelho.
 
-## O que esta versão faz
-- Exibe uma tela inicial do Horizonte Navigator.
-- Solicita permissão de localização e tenta ler a última localização conhecida.
-- Abre uma rota no Google Maps a partir do destino digitado.
+## Alterações
+- Abre primeiro o URI nativo `google.navigation:` direcionado ao pacote oficial do Google Maps.
+- Usa alternativas compatíveis (URL do Maps e URI geográfica) se a primeira abertura falhar.
+- Evita depender exclusivamente de `resolveActivity()`, que pode ser afetado pelas regras de visibilidade de pacotes do Android 11.
+- Declara a visibilidade do pacote Google Maps no manifesto.
+- A consulta da última localização só ocorre após ação do usuário e autorização.
+- Corrige a leitura do resultado de permissão quando o usuário concede localização aproximada.
 
-## O que ainda não faz
-Não há monitoramento contínuo, alertas de segurança em tempo real, base de ocorrências, integração com câmeras, dados do COR.Rio, meteorologia ou conectividade via satélite. Esses recursos dependem de fontes, permissões, serviços e desenvolvimento adicionais.
+## Limites conhecidos
+Esta versão testa somente o encaminhamento da rota ao Google Maps e a consulta pontual da última localização conhecida. Ela ainda não injeta recursos na interface interna do Maps, não monitora continuamente a rota e não possui feeds de trânsito, acidentes, segurança, câmeras, clima ou satélite. Uma futura camada complementar de acessibilidade/notificações exigirá permissões explícitas do usuário e desenvolvimento/testes separados.
 
-## Gerar APK
-O workflow em `.github/workflows/android.yml` compila o APK de depuração a cada envio à branch `main` e publica o arquivo como artefato do GitHub Actions.
+## Compatibilidade e compilação
+- Android mínimo: API 23.
+- Teste pretendido: Android 11.
+- APK de depuração gerado pelo GitHub Actions em cada push para `main`.
+- Artefato: `HorizonteNavigator-debug-apk`.
 
-Este protótipo não substitui serviços de emergência nem deve ser usado como sistema de segurança.
+Não substitui serviços de emergência.
