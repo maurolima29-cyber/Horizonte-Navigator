@@ -1,0 +1,1 @@
+Build trigger for Horizonte Navigator Android prototype 0.1.0.
