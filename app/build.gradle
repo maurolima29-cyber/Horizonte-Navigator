@@ -6,8 +6,15 @@ android {
     defaultConfig {
         applicationId 'br.com.projetohorizonte.navigator'
         minSdk 23
-        targetSdk 35
-        versionCode 3
-        versionName '0.3.0'
+        // Teste direcionado ao Android 11 do aparelho do usuário.
+        targetSdk 30
+        versionCode 4
+        versionName '0.3.1'
+    }
+    buildTypes {
+        debug {
+            // Assinatura de teste padrão do Android Gradle Plugin.
+            signingConfig signingConfigs.debug
+        }
     }
 }
