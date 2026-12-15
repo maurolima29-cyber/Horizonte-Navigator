@@ -16,16 +16,18 @@ Implementado no código (aguardando compilação e validação desta etapa):
 - Modos carro, motocicleta beta, pedestre e transporte multimodal experimental.
 - Comparação das opções por distância e duração estimada.
 - Desenho da rota selecionada no mapa.
-- Leitura local por voz da primeira instrução da rota.
+- Leitura local por voz das instruções de manobra conforme o GPS se aproxima dos pontos retornados pelo servidor.
+- Progressão automática dos passos da rota com gatilho de proximidade.
+- Detecção preliminar de afastamento do traçado e tentativa de recálculo automático, com intervalo mínimo de 30 segundos entre tentativas.
+- Contagem de satélites GNSS visíveis e usados na solução de posição, quando suportada pelo Android/aparelho.
 
 ## O que ainda não está implementado
 
-- Acompanhamento contínuo de todas as manobras, progressão automática e detecção de desvio.
-- Recálculo automático da rota.
+- Refinamento da progressão das manobras e detecção de desvio, com testes de campo em diferentes condições de GPS.
 - Trânsito ao vivo, obras, bloqueios e acidentes.
 - Camadas de segurança com ocorrências confirmadas e estatísticas históricas separadas.
 - Clima, alagamentos e câmeras públicas autorizadas.
-- Diagnóstico GNSS multi-constelação detalhado.
+- Identificação detalhada por constelação GNSS (GPS, Galileo, GLONASS, BeiDou etc.) e qualidade por sinal.
 - Mapas e roteamento offline.
 - Testes de campo no aparelho Android 11 do usuário.
 
