@@ -6,16 +6,19 @@ android {
     defaultConfig {
         applicationId 'br.com.projetohorizonte.navigator'
         minSdk 23
-        // Android 11: alvo compatível com o aparelho de teste.
         targetSdk 30
-        versionCode 6
-        versionName '0.3.3'
+        versionCode 7
+        versionName '0.4.0-dev'
     }
     buildTypes {
         debug {
-            // Pacote de teste isolado para evitar colisões com instalações anteriores.
             applicationIdSuffix '.test'
             signingConfig signingConfigs.debug
         }
     }
+}
+
+dependencies {
+    // Open-source native map renderer. OpenGL variant is selected for broad Android 11 compatibility.
+    implementation 'org.maplibre.gl:android-sdk-opengl:13.6.1'
 }
