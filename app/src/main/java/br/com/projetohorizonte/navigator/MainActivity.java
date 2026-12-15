@@ -8,6 +8,8 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.GnssStatus;
+import android.os.Build;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -57,7 +59,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private MapLibreMap map;
     private SensorManager sensorManager;
     private LocationManager locationManager;
-    private TextView speedValue, headingValue, gpsValue, statusValue, routeSummary, nextInstruction;
+    private TextView speedValue, headingValue, gpsValue, satellitesValue, statusValue, routeSummary, nextInstruction;
     private EditText destinationInput;
     private Spinner modeSpinner;
     private LinearLayout alternativesRow;
@@ -65,6 +67,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private RoutePlanner.Point mapDestination;
     private List<RoutePlanner.RouteOption> routeOptions = new ArrayList<>();
     private int selectedRoute = -1;
+    private RoutePlanner.Point activeDestination;
+    private boolean navigationActive;
+    private int currentStepIndex;
+    private int offRouteReadings;
+    private long lastRerouteAt;
+    private GnssStatus.Callback gnssCallback;
+    private int satellitesInView, satellitesUsed;
     private boolean mapReady;
     private TextToSpeech speech;
 
@@ -101,6 +110,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         speedValue = instrument(instruments, "VELOCIDADE", "-- km/h");
         headingValue = instrument(instruments, "PROA", "--- °");
         gpsValue = instrument(instruments, "GPS", "AGUARD.");
+        satellitesValue = instrument(instruments, "SATÉLITES", "-- / --");
         root.addView(instruments, new LinearLayout.LayoutParams(-1, dp(76)));
 
         FrameLayout mapFrame = new FrameLayout(this);
@@ -252,6 +262,11 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             @Override public void onSuccess(List<RoutePlanner.RouteOption> routes, String destinationLabel) {
                 mainHandler.post(() -> {
                     routeOptions = routes;
+                    if (!routes.isEmpty() && !routes.get(0).points.isEmpty()) {
+                        RoutePlanner.Point end = routes.get(0).points.get(routes.get(0).points.size() - 1);
+                        activeDestination = end;
+                    }
+                    navigationActive = false;
                     routeSummary.setText("DESTINO: " + destinationLabel + " • " + routes.size() + " opção(ões) retornada(s)");
                     statusValue.setText("ROTAS CALCULADAS • ESCOLHA UMA ALTERNATIVA");
                     for (int i = 0; i < routes.size(); i++) {
@@ -278,13 +293,18 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private void selectRoute(int index) {
         if (index < 0 || index >= routeOptions.size() || map == null || !mapReady) return;
         selectedRoute = index;
+        navigationActive = true;
+        currentStepIndex = 0;
+        offRouteReadings = 0;
         RoutePlanner.RouteOption route = routeOptions.get(index);
         drawRoute(route);
         routeSummary.setText(String.format(Locale.getDefault(),
                 "ROTA %d SELECIONADA • %.1f km • aproximadamente %d min",
                 index + 1, route.distanceKm, Math.round(route.durationMinutes)));
         if (!route.steps.isEmpty()) {
-            nextInstruction.setText("PRÓXIMA ORIENTAÇÃO: " + route.steps.get(0).instruction);
+            nextInstruction.setText("NAVEGAÇÃO ATIVA • " + route.steps.get(0).instruction);
+            speakText(route.steps.get(0).instruction);
+            currentStepIndex = 1;
         } else {
             nextInstruction.setText("Rota desenhada. Instruções detalhadas não foram fornecidas pelo servidor.");
         }
@@ -322,8 +342,8 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         }
         RoutePlanner.RouteOption route = routeOptions.get(selectedRoute);
         if (route.steps.isEmpty()) return;
-        String text = route.steps.get(0).instruction;
-        if (speech != null) speech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "horizonte-route-step");
+        String text = route.steps.get(Math.max(0, Math.min(currentStepIndex, route.steps.size() - 1))).instruction;
+        speakText(text);
     }
 
     private void requestLocationIfNeeded() {
@@ -367,6 +387,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
     @Override public void onLocationChanged(Location location) {
         lastLocation = location;
+        if (navigationActive) updateNavigation(location);
         if (speedValue != null) speedValue.setText(location.hasSpeed()
                 ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h");
         if (gpsValue != null) gpsValue.setText(location.hasAccuracy()
@@ -384,6 +405,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     @Override protected void onResume() {
         super.onResume();
         if (mapView != null) mapView.onResume();
+        registerGnss();
         Sensor rotation = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         if (rotation != null) sensorManager.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI);
         else if (headingValue != null) headingValue.setText("N/D");
@@ -394,6 +416,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     @Override protected void onPause() {
         if (mapView != null) mapView.onPause();
         sensorManager.unregisterListener(this);
+        unregisterGnss();
         try { locationManager.removeUpdates(this); } catch (Exception ignored) { }
         super.onPause();
     }
@@ -419,6 +442,101 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             SensorManager.getOrientation(matrix, orientation);
             int degrees = (int) ((Math.toDegrees(orientation[0]) + 360.0) % 360.0);
             if (headingValue != null) headingValue.setText(String.format(Locale.getDefault(), "%03d °", degrees));
+        }
+    }
+
+    private void speakText(String text) {
+        if (speech != null && text != null && !text.isEmpty())
+            speech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "horizonte-navigation");
+    }
+
+    private void updateNavigation(Location location) {
+        if (selectedRoute < 0 || selectedRoute >= routeOptions.size()) return;
+        RoutePlanner.RouteOption route = routeOptions.get(selectedRoute);
+        if (currentStepIndex < route.steps.size()) {
+            RoutePlanner.Step step = route.steps.get(currentStepIndex);
+            if (step.point != null) {
+                float[] distance = new float[1];
+                Location.distanceBetween(location.getLatitude(), location.getLongitude(),
+                        step.point.lat, step.point.lon, distance);
+                if (distance[0] <= 140f) {
+                    String instruction = step.instruction;
+                    nextInstruction.setText("PRÓXIMA ORIENTAÇÃO • " + instruction);
+                    speakText(instruction);
+                    currentStepIndex++;
+                    if (currentStepIndex >= route.steps.size()) {
+                        navigationActive = false;
+                        statusValue.setText("DESTINO ALCANÇADO • CONFIRME SUA CHEGADA");
+                    }
+                }
+            }
+        }
+        float nearest = Float.MAX_VALUE;
+        for (RoutePlanner.Point p : route.points) {
+            float[] d = new float[1];
+            Location.distanceBetween(location.getLatitude(), location.getLongitude(), p.lat, p.lon, d);
+            if (d[0] < nearest) nearest = d[0];
+        }
+        if (nearest > 75f) offRouteReadings++; else offRouteReadings = 0;
+        if (offRouteReadings >= 3 && System.currentTimeMillis() - lastRerouteAt > 30000L
+                && activeDestination != null) {
+            lastRerouteAt = System.currentTimeMillis();
+            offRouteReadings = 0;
+            statusValue.setText("DESVIO DETECTADO • TENTANDO RECALCULAR");
+            nextInstruction.setText("Você parece estar fora do trajeto. Recalculando uma rota...");
+            String costing;
+            switch (modeSpinner.getSelectedItemPosition()) {
+                case 1: costing = "motorcycle"; break;
+                case 2: costing = "pedestrian"; break;
+                case 3: costing = "multimodal"; break;
+                default: costing = "auto";
+            }
+            RoutePlanner.calculate(location, activeDestination, "", costing, new RoutePlanner.Callback() {
+                @Override public void onSuccess(List<RoutePlanner.RouteOption> routes, String label) {
+                    mainHandler.post(() -> {
+                        if (routes.isEmpty()) return;
+                        routeOptions = routes;
+                        selectedRoute = 0;
+                        currentStepIndex = 0;
+                        selectRoute(0);
+                        statusValue.setText("NOVA ROTA CALCULADA APÓS DESVIO");
+                    });
+                }
+                @Override public void onError(String message) {
+                    mainHandler.post(() -> {
+                        navigationActive = false;
+                        statusValue.setText("RECÁLCULO INDISPONÍVEL • SIGA AS REGRAS DE TRÂNSITO");
+                        nextInstruction.setText(message);
+                    });
+                }
+            });
+        }
+    }
+
+    private void registerGnss() {
+        if (Build.VERSION.SDK_INT < 24 ||
+                checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            if (gnssCallback == null) gnssCallback = new GnssStatus.Callback() {
+                @Override public void onSatelliteStatusChanged(GnssStatus status) {
+                    int visible = status.getSatelliteCount(), used = 0;
+                    for (int i = 0; i < visible; i++) if (status.usedInFix(i)) used++;
+                    satellitesInView = visible;
+                    satellitesUsed = used;
+                    mainHandler.post(() -> {
+                        if (satellitesValue != null)
+                            satellitesValue.setText(satellitesUsed + " / " + satellitesInView);
+                    });
+                }
+            };
+            locationManager.registerGnssStatusCallback(gnssCallback, mainHandler);
+        } catch (SecurityException ignored) { }
+    }
+
+    private void unregisterGnss() {
+        if (Build.VERSION.SDK_INT >= 24 && gnssCallback != null) {
+            try { locationManager.unregisterGnssStatusCallback(gnssCallback); }
+            catch (Exception ignored) { }
         }
     }
 
