@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Detecta apenas quando o Google Maps está em primeiro plano para emitir um aviso de voz e uma notificação. Não lê textos da tela nem executa toques.</string>
+</resources>
