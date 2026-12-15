@@ -3,7 +3,6 @@ package br.com.projetohorizonte.navigator;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -11,7 +10,6 @@ import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -27,7 +25,6 @@ public class MainActivity extends Activity {
     private EditText destination;
     private TextView status;
     private TextView locationStatus;
-    private TextView companionStatus;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -36,7 +33,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (companionStatus != null) refreshCompanionStatus();
     }
 
     private void buildScreen() {
@@ -64,34 +60,9 @@ public class MainActivity extends Activity {
         root.addView(subtitle, match());
 
         TextView explanation = new TextView(this);
-        explanation.setText("O Google Maps continua sendo o navegador real. O Horizonte pode detectar quando o Maps está em primeiro plano e emitir um aviso de voz/notificação. Nesta versão, ele não lê o conteúdo da tela, não toca nos controles do Maps e não altera sua rota.");
+        explanation.setText("O Google Maps continua sendo o navegador real. O Horizonte permite informar um destino, abrir a navegação e consultar a última localização conhecida mediante sua autorização. Esta versão não usa serviço de Acessibilidade.");
         stylePanel(explanation);
         root.addView(explanation, match());
-
-        TextView companionTitle = new TextView(this);
-        companionTitle.setText("ASSISTENTE NO GOOGLE MAPS");
-        companionTitle.setTextSize(17);
-        companionTitle.setTextColor(0xFF172B40);
-        companionTitle.setPadding(0, 20, 0, 6);
-        root.addView(companionTitle, match());
-
-        companionStatus = new TextView(this);
-        companionStatus.setTextSize(14);
-        companionStatus.setTextColor(0xFF34495E);
-        companionStatus.setPadding(0, 4, 0, 10);
-        root.addView(companionStatus, match());
-
-        Button enable = new Button(this);
-        enable.setText("ATIVAR / CONFIGURAR ASSISTENTE");
-        enable.setOnClickListener(v -> openAccessibilitySettings());
-        root.addView(enable, match());
-
-        TextView permissionNote = new TextView(this);
-        permissionNote.setText("O Android abrirá as configurações de Acessibilidade. A ativação é manual e fica sob seu controle. O serviço desta versão só identifica que o aplicativo Google Maps está em primeiro plano; não captura mensagens, destinos ou outros textos da tela.");
-        permissionNote.setTextSize(12);
-        permissionNote.setTextColor(0xFF5B6570);
-        permissionNote.setPadding(0, 8, 0, 14);
-        root.addView(permissionNote, match());
 
         TextView label = new TextView(this);
         label.setText("Destino");
@@ -154,34 +125,6 @@ public class MainActivity extends Activity {
     private LinearLayout.LayoutParams match() {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-    }
-
-    private boolean isCompanionEnabled() {
-        int enabled = 0;
-        try {
-            enabled = Settings.Secure.getInt(getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED);
-        } catch (Settings.SettingNotFoundException ignored) { }
-        if (enabled != 1) return false;
-        String services = Settings.Secure.getString(getContentResolver(),
-                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        ComponentName component = new ComponentName(this, MapsCompanionService.class);
-        return services != null && services.contains(component.flattenToString());
-    }
-
-    private void refreshCompanionStatus() {
-        if (companionStatus == null) return;
-        companionStatus.setText(isCompanionEnabled()
-                ? "Assistente habilitado. Abra o Google Maps para testar o aviso."
-                : "Assistente ainda não habilitado. A ativação depende da sua autorização.");
-    }
-
-    private void openAccessibilitySettings() {
-        try {
-            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        } catch (Exception ex) {
-            Toast.makeText(this, "Não foi possível abrir as configurações de Acessibilidade.", Toast.LENGTH_LONG).show();
-        }
     }
 
     private void openRoute() {
