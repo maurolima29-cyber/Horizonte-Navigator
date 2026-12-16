@@ -109,3 +109,13 @@ Cada recurso deverá ter: fonte técnica, hipótese, dependências, limitações
 - Ajuste de modo motocicleta aplicado no código.
 - HUD flutuante ainda não implementado.
 - Build da branch de protótipo deve ser validado antes de qualquer APK ser apresentado para teste.
+
+
+## Fase A.2 — HUD flutuante mínimo (protótipo de código)
+- Criado `HorizonHudService`, serviço Android separado que exibe uma janela `TYPE_APPLICATION_OVERLAY` com velocidade derivada do GPS, precisão do fix e rumo derivado do sensor de rotação.
+- O painel é iniciado pelo botão `HUD` no Horizonte. A primeira ativação solicita a permissão especial de sobreposição por meio das configurações Android; se o usuário negar, o aplicativo continua disponível sem HUD.
+- O serviço usa notificação persistente e tipo de serviço em primeiro plano `location` para manter explícito que a leitura de localização continua enquanto o Maps está em primeiro plano. O usuário pode fechar o painel pelo botão `×`; encerrar o serviço remove a janela e libera sensores/localização.
+- O cabeçalho permite arrastar o painel. A janela é independente do Google Maps e ocupa uma pequena área de toque; essa área pode interceptar toques no mapa sob o painel. O usuário deve posicioná-la fora de controles essenciais.
+- O HUD não lê instruções, ETA, trânsito ou eventos internos do Google Maps. Mostra somente dados próprios do dispositivo e indica GPS/precisão.
+- Compatibilidade de permissão e restrições de localização em segundo plano variam por versão Android/fabricante. O serviço foi direcionado para iniciar enquanto a Activity está visível; ainda é necessário validar no Android 11 real e observar notificações, estabilidade, consumo e continuidade da localização.
+- Estado: implementação registrada na branch de protótipo; build CI pendente após estes commits; sem validação em aparelho físico. O painel ainda é uma prova mínima, não o cockpit final.
