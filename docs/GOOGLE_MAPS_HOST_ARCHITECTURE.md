@@ -119,3 +119,11 @@ Cada recurso deverá ter: fonte técnica, hipótese, dependências, limitações
 - O HUD não lê instruções, ETA, trânsito ou eventos internos do Google Maps. Mostra somente dados próprios do dispositivo e indica GPS/precisão.
 - Compatibilidade de permissão e restrições de localização em segundo plano variam por versão Android/fabricante. O serviço foi direcionado para iniciar enquanto a Activity está visível; ainda é necessário validar no Android 11 real e observar notificações, estabilidade, consumo e continuidade da localização.
 - Estado: implementação registrada na branch de protótipo; build CI pendente após estes commits; sem validação em aparelho físico. O painel ainda é uma prova mínima, não o cockpit final.
+
+
+## Diretriz visual — controles estilo cockpit (2026-12-16)
+- Pedido do usuário: não reutilizar os botões padrão Android da versão anterior; adotar comandos mais elegantes, inspirados em painéis de aviação/cockpit.
+- Na branch de protótipo, os botões padrão da MainActivity foram substituídos por controles próprios com fundo em gradiente escuro, borda azul técnica, cantos discretamente arredondados, texto compacto e realce ao toque.
+- Aplicado aos comandos IR, MAPS, COCKPIT, HUD, INICIAR, VOZ e CENTRALIZAR. O botão de fechar do HUD também recebeu estilo correspondente.
+- A aparência final ainda depende de compilação e teste em tela real. A escolha tipográfica, ícones vetoriais consistentes, estados ativo/inativo e adaptação a diferentes densidades/tamanhos de tela permanecem pontos de refinamento visual.
+- Critério: painel de instrumentos limpo, legível e discreto; evitar aparência de botões Android genéricos, excesso de brilho e controles que distraiam durante a condução.
