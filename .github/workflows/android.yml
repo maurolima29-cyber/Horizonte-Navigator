@@ -26,12 +26,20 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
-      - name: Verify APK signature and package metadata
+      - name: Verify APK signature, package metadata, and no Accessibility service
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "package:|sdkVersion:|targetSdkVersion:"
+          if "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree "$APK" AndroidManifest.xml | grep -q "android.accessibilityservice.AccessibilityService"; then
+            echo "ERROR: Accessibility service is still declared in the APK."
+            exit 1
+          fi
+          if unzip -l "$APK" | grep -q "accessibility_service_config.xml"; then
+            echo "ERROR: Accessibility service configuration is still packaged."
+            exit 1
+          fi
           unzip -t "$APK"
       - name: Upload development APK for internal validation only
         uses: actions/upload-artifact@v4
