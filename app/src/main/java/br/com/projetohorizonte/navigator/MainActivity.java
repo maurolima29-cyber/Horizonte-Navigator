@@ -146,6 +146,8 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         topParams.setMargins(dp(7), dp(7), dp(7), 0);
         root.addView(topPanel, topParams);
 
+        // Trilhos de instrumentos podem ser ocultados para reduzir poluição visual.
+        boolean cockpitVisible = getPreferences(MODE_PRIVATE).getBoolean("cockpit_instruments_visible", true);
         // Trilho esquerdo: velocidade e rumo, como instrumentos independentes do mapa.
         LinearLayout leftRail = new LinearLayout(this);
         leftRail.setOrientation(LinearLayout.VERTICAL);
@@ -173,6 +175,8 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         FrameLayout.LayoutParams rightParams = new FrameLayout.LayoutParams(dp(82), -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         rightParams.setMargins(0, dp(28), dp(7), dp(12));
         root.addView(rightRail, rightParams);
+        leftRail.setVisibility(cockpitVisible ? View.VISIBLE : View.GONE);
+        rightRail.setVisibility(cockpitVisible ? View.VISIBLE : View.GONE);
 
         // Painel inferior curto: instrução e estado da rota; não ocupa metade da tela.
         LinearLayout lowerPanel = new LinearLayout(this);
