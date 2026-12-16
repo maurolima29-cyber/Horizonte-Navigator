@@ -71,6 +71,12 @@ Começar a transformar o HUD periférico em um painel contextual, mantendo o Goo
 - Artefato: `HorizonteNavigator-development-validation`, artifact ID `17058806885`.
 - SHA-256 do APK extraído: `86e4af929a4a814cb668392c362c617d8997d15228fe43bc2dc385d96d95a4dd`.
 
-Houve tentativas de CI que falharam porque Maven Central respondeu HTTP 429 ao baixar MapLibre; a execução 97 foi concluída com sucesso. Foi acrescentado um espelho GCS de Maven Central como rota alternativa e verificações estáticas da integração contextual no workflow. A nova execução com essas verificações e o espelho ainda precisa ser acompanhada separadamente.
+Houve tentativas de CI que falharam porque Maven Central respondeu HTTP 429 ao baixar MapLibre; a execução 97 foi concluída com sucesso. Foi acrescentado um espelho GCS de Maven Central como rota alternativa e verificações estáticas da integração contextual no workflow. A execução 100, já com o espelho GCS e a verificação estática específica da integração meteorológica, também concluiu com sucesso:
+- Workflow run 100: https://github.com/maurolima29-cyber/Horizonte-Navigator/actions/runs/49926902746
+- Commit compilado: `74fdf1473df9cf5136769d6f12275f583afcfe6f`
+- Verificação contextual (WeatherClient ligado ao HUD, limitação de atualização, retorno à thread principal, endpoint e permissão INTERNET): sucesso.
+- Verificações de assinatura, metadados, ausência de Accessibility Service e integridade do APK: sucesso.
+- Artefato mais recente: ID `17059255032`.
+- SHA-256 do APK: `1ae6a33541bb7473524020edca2a66f1634cdce144103d0dbd2b14371850aba8`.
 
 **Estado:** implementação meteorológica compilada e aprovada nas verificações automatizadas da execução 97. Ainda não validada em aparelho Android 11; o teste real de rede, GPS, apresentação no HUD e continuidade do Maps permanece pendente.
