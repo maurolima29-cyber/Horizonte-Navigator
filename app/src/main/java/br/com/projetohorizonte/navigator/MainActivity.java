@@ -170,7 +170,17 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         TextView hudButton = cockpitButton("HUD  ◈");
         hudButton.setTextSize(9);
         hudButton.setOnClickListener(v -> requestHudOverlay());
-        controls.addView(hudButton, new LinearLayout.LayoutParams(dp(62), dp(30)));
+        controls.addView(hudButton, new LinearLayout.LayoutParams(dp(58), dp(30)));
+
+        TextView corButton = cockpitButton("COR  LIVE");
+        corButton.setTextSize(8);
+        corButton.setOnClickListener(v -> openCorApp());
+        controls.addView(corButton, new LinearLayout.LayoutParams(dp(76), dp(30)));
+
+        TextView corBulletinsButton = cockpitButton("INFORMES");
+        corBulletinsButton.setTextSize(8);
+        corBulletinsButton.setOnClickListener(v -> openCorBulletins());
+        controls.addView(corBulletinsButton, new LinearLayout.LayoutParams(dp(78), dp(30)));
         topPanel.addView(controls);
 
         FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
@@ -336,6 +346,29 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
                     "Não foi possível abrir o Google Maps ou um navegador compatível.",
                     Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** Abre o aplicativo oficial COR.Rio, gratuito, para câmeras, alertas e dados municipais. */
+    private void openCorApp() {
+        final String packageName = "bugarin.t.comando";
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launch != null) { startActivity(launch); return; }
+            Intent store = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=" + packageName));
+            startActivity(store);
+            Toast.makeText(this, "Instale o aplicativo oficial gratuito COR.Rio para consultar câmeras e alertas municipais.", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://cor.rio/"))); }
+            catch (Exception ignored) { Toast.makeText(this, "Não foi possível abrir o COR.Rio neste aparelho.", Toast.LENGTH_LONG).show(); }
+        }
+    }
+
+    /** Abre os informes públicos do COR sobre ocorrências, interdições e mobilidade. */
+    private void openCorBulletins() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://cor.rio/ultimas-noticias/")));
+        } catch (Exception e) { Toast.makeText(this, "Não foi possível abrir os informes públicos do COR.", Toast.LENGTH_LONG).show(); }
     }
 
     private static final int HUD_OVERLAY_REQUEST = 73;
