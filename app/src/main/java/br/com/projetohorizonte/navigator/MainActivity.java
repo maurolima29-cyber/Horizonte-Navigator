@@ -18,6 +18,7 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
@@ -167,6 +168,12 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             cockpitToggle.setText(cockpitVisible ? "COCKPIT: ON" : "COCKPIT: OFF");
         });
         controls.addView(cockpitToggle, new LinearLayout.LayoutParams(dp(108), dp(30)));
+
+        Button hudButton = new Button(this);
+        hudButton.setText("HUD");
+        hudButton.setTextSize(9);
+        hudButton.setOnClickListener(v -> requestHudOverlay());
+        controls.addView(hudButton, new LinearLayout.LayoutParams(dp(62), dp(30)));
         topPanel.addView(controls);
 
         FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
@@ -334,6 +341,38 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             Toast.makeText(this,
                     "Não foi possível abrir o Google Maps ou um navegador compatível.",
                     Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static final int HUD_OVERLAY_REQUEST = 73;
+
+    private void requestHudOverlay() {
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "Autorize a sobreposição do Horizonte na próxima tela para exibir o painel sobre o Maps.", Toast.LENGTH_LONG).show();
+            Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(permissionIntent, HUD_OVERLAY_REQUEST);
+            return;
+        }
+        startHudService();
+    }
+
+    private void startHudService() {
+        Intent serviceIntent = new Intent(this, HorizonHudService.class);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(serviceIntent);
+            else startService(serviceIntent);
+            Toast.makeText(this, "HUD solicitado. Abra o Google Maps pelo botão MAPS.", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível iniciar o HUD neste aparelho.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == HUD_OVERLAY_REQUEST) {
+            if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) startHudService();
+            else Toast.makeText(this, "Permissão não concedida. O Horizonte continuará disponível sem HUD.", Toast.LENGTH_LONG).show();
         }
     }
 
