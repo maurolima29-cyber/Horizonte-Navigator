@@ -50,3 +50,14 @@ Fase C — decisão:
 
 ## Próxima tarefa
 Auditar o ciclo de vida Android e o layout atual; preparar um protótipo isolado de abertura do Google Maps e HUD opcional, mantendo a implementação MapLibre intacta até validação.
+
+
+## Diário de implementação — 2026-12-16
+### Fase A.1 — entrega do destino ao Google Maps
+- Criada a branch isolada `prototype/google-maps-host-phase-a`, derivada da branch de desenvolvimento principal.
+- Adicionado botão `MAPS` ao painel atual sem remover nem alterar o fluxo MapLibre.
+- O botão encaminha o endereço digitado ou coordenadas marcadas para o Google Maps por URL oficial (ACTION_VIEW + Maps URL).
+- Modos encaminhados: carro, caminhada e transporte público. O modo moto é encaminhado como carro, com aviso explícito porque o link universal não garante modo motocicleta.
+- O app não afirma ler ETA, trânsito, instruções ou estado interno do Google Maps.
+- Ainda não implementado: HUD flutuante, permissão SYSTEM_ALERT_WINDOW e serviço de sobreposição. Isso permanece como próxima etapa após validar a abertura/retorno no Android 11.
+- Estado: código registrado; compilação e teste no aparelho ainda pendentes.
