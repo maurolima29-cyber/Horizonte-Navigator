@@ -104,7 +104,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         LinearLayout topPanel = new LinearLayout(this);
         topPanel.setOrientation(LinearLayout.VERTICAL);
         topPanel.setPadding(dp(12), dp(8), dp(12), dp(10));
-        topPanel.setBackgroundColor(Color.rgb(232, 8, 20, 34));
+        topPanel.setBackgroundColor(Color.argb(232, 8, 20, 34));
 
         TextView title = new TextView(this);
         title.setText("HORIZONTE  •  NAVEGAÇÃO INTELIGENTE");
@@ -151,7 +151,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         LinearLayout cockpit = new LinearLayout(this);
         cockpit.setOrientation(LinearLayout.VERTICAL);
         cockpit.setPadding(dp(10), dp(9), dp(10), dp(8));
-        cockpit.setBackgroundColor(Color.rgb(238, 7, 19, 32));
+        cockpit.setBackgroundColor(Color.argb(238, 7, 19, 32));
 
         TextView panelLabel = new TextView(this);
         panelLabel.setText("FLIGHT DECK  /  DADOS DE NAVEGAÇÃO");
