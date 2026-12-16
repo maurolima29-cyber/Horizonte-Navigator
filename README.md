@@ -49,6 +49,14 @@ Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As 
 O workflow Android valida compilação, assinatura de teste e metadados do APK. Um build bem-sucedido prova apenas que o pacote foi compilado; não prova a conclusão das funções nem substitui testes no aparelho.
 
 
-### Controle de poluição visual
+### Revisão 0.4.4-dev — correções em validação
 
-Os instrumentos laterais do cockpit podem ser ligados ou desligados pelo botão `COCKPIT: ON/OFF` no cabeçalho. A preferência é salva localmente no aparelho e restaurada na próxima abertura. Ao ocultar os instrumentos, o mapa fica mais livre; os controles essenciais e o painel compacto de navegação permanecem disponíveis.
+- Mapa continua como superfície principal, com trilhos laterais de velocidade, rumo, precisão GPS, GNSS e altitude quando fornecida pelo aparelho.
+- O controle `COCKPIT: ON/OFF` agora existe na interface; a preferência é salva localmente.
+- A seleção de uma alternativa apresenta somente uma prévia. A navegação e a primeira orientação por voz começam apenas após o toque explícito em `INICIAR`.
+- Painel inferior foi compactado para liberar mais área útil ao mapa.
+- Esta revisão ainda exige compilação CI e teste visual/funcional no Android 11. Não declarar a experiência aprovada apenas pela compilação.
+
+### Limitações ainda abertas
+
+Trânsito ao vivo, obras, bloqueios, acidentes, camadas de segurança, ocorrências recentes verificadas e estatísticas históricas ainda não estão integrados. Também faltam testes de campo de manobras, desvio, recálculo, qualidade GNSS e compatibilidade de transporte público. Conectividade via satélite depende de hardware, serviço e cobertura compatíveis; não é simulada pelo aplicativo.
