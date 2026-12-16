@@ -62,3 +62,29 @@ A compilação CI precisa passar. Depois, instalar o APK em Android 11 e verific
 - nenhum botão encobre controles essenciais nem interrompe a localização/HUD.
 
 Acesso externo ao COR é uma integração inicial por aplicativo/portal oficial, não uma integração interna de API. Essa distinção deve permanecer explícita até autorização e testes de um feed direto.
+## Atualização de pesquisa e atalhos municipais
+
+A documentação pública atual do COR confirma:
+- O aplicativo COR.Rio apresenta ocorrências, condições de tráfego/transporte, previsão do tempo, radar meteorológico, estações e pluviômetros; também envia notificações geolocalizadas.
+- O Alerta Rio mantém 33 estações telemétricas, com envio de dados à central a cada 15 minutos.
+- O portal COR publica notícias, previsão, radar e interdições.
+- O DATA.RIO disponibiliza conjuntos de dados municipais e catálogo por tema; o Datalake possui orientação para acesso por BigQuery, Python, R e Power BI, mas pode exigir conta institucional para determinadas áreas. Não assumir que todo o Datalake é aberto sem credenciais.
+- A parceria COR/PMERJ formaliza compartilhamento de dados e imagens entre instituições, não acesso irrestrito por aplicativos independentes.
+
+Fontes oficiais verificadas em 16/12/2026:
+- FAQ COR: https://cor.rio/faq/
+- App COR: https://cor.rio/app/
+- DATA.RIO: https://www.data.rio/
+- Datalake: https://www.dados.rio/datalake
+- Parcerias COR: https://cor.rio/parcerias/
+- Política de privacidade/termos COR: https://cor.rio/politica-de-privacidade/
+
+### Novos atalhos na faixa de controles
+
+- ALERTA RIO: abre o portal oficial do sistema municipal de monitoramento de chuva.
+- DADOS RIO: abre o portal municipal de dados abertos.
+- Ambos são apenas atalhos para fontes públicas; nenhuma coleta automática ou API foi implementada nesta alteração.
+
+### Restrição de uso de conteúdo COR
+
+A política pública do COR estabelece restrições à reprodução, cópia, distribuição, transformação ou disponibilização de conteúdo sem autorização ou permissão legal. Por isso, o Horizonte abre o aplicativo/portal oficial e não copia nem retransmite imagens, conteúdo ou dados proprietários. Para integração automática, deve-se solicitar autorização ou identificar um conjunto de dados expressamente aberto.
