@@ -181,6 +181,16 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         corBulletinsButton.setTextSize(8);
         corBulletinsButton.setOnClickListener(v -> openCorBulletins());
         controls.addView(corBulletinsButton, new LinearLayout.LayoutParams(dp(78), dp(30)));
+
+        TextView weatherButton = cockpitButton("ALERTA RIO");
+        weatherButton.setTextSize(8);
+        weatherButton.setOnClickListener(v -> openPublicInformation("https://alertario.rio.rj.gov.br/", "Alerta Rio"));
+        controls.addView(weatherButton, new LinearLayout.LayoutParams(dp(88), dp(30)));
+
+        TextView dataButton = cockpitButton("DADOS RIO");
+        dataButton.setTextSize(8);
+        dataButton.setOnClickListener(v -> openPublicInformation("https://www.data.rio/", "DATA.RIO"));
+        controls.addView(dataButton, new LinearLayout.LayoutParams(dp(82), dp(30)));
         HorizontalScrollView controlsScroll = new HorizontalScrollView(this);
         controlsScroll.setHorizontalScrollBarEnabled(false);
         controlsScroll.addView(controls, new HorizontalScrollView.LayoutParams(-2, -1));
@@ -372,6 +382,15 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://cor.rio/ultimas-noticias/")));
         } catch (Exception e) { Toast.makeText(this, "Não foi possível abrir os informes públicos do COR.", Toast.LENGTH_LONG).show(); }
+    }
+
+    /** Abre portais públicos gratuitos da Prefeitura; não requer API ou assinatura. */
+    private void openPublicInformation(String url, String sourceName) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível abrir " + sourceName + ".", Toast.LENGTH_LONG).show();
+        }
     }
 
     private static final int HUD_OVERLAY_REQUEST = 73;
