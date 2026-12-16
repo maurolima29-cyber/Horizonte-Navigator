@@ -9,7 +9,9 @@ Branch: `development/horizonte-cockpit-open-stack`
 Implementado no código (aguardando compilação e validação desta etapa):
 - MapLibre Native Android com renderizador OpenGL.
 - Estilo cartográfico OpenFreeMap baseado em dados OpenStreetMap.
-- Painel inicial com velocidade e precisão obtidas do GPS e rumo obtido do sensor de rotação.
+- Interface de navegação com mapa em tela cheia e controles sobrepostos, em vez de formulário abaixo do mapa.
+- Painel inferior inspirado em glass cockpit, com velocidade, rumo, precisão GPS e estado GNSS; busca e modo de transporte no topo.
+- Instrução da próxima manobra, resumo da rota, alternativas e comandos de voz integrados ao painel.
 - Centralização da posição.
 - Seleção de destino por endereço (busca pontual) ou toque prolongado no mapa.
 - Consulta de rotas ao motor aberto Valhalla, com até duas alternativas quando disponíveis.
@@ -21,6 +23,10 @@ Implementado no código (aguardando compilação e validação desta etapa):
 - Detecção preliminar de afastamento do traçado e tentativa de recálculo automático, com intervalo mínimo de 30 segundos entre tentativas.
 - Contagem de satélites GNSS visíveis/usados e resumo por constelação GPS, Galileo, GLONASS e BeiDou, quando suportado pelo aparelho.
 - Condições meteorológicas atuais (temperatura, precipitação e vento) consultadas a cada 15 minutos, com atribuição Open-Meteo.
+
+## Estado visual desta revisão
+
+A tela foi reorganizada para aproximar a experiência de uso de um navegador de mapas: mapa em tela cheia, pesquisa no topo e painel de instrumentos sobreposto. Esta alteração ainda precisa de compilação CI e avaliação visual no Android 11; não é validação de usabilidade nem entrega final.
 
 ## O que ainda não está implementado
 
