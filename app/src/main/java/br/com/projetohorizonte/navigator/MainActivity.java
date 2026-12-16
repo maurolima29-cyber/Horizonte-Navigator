@@ -473,6 +473,14 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
     private void updateNavigation(Location location) {
         if (selectedRoute < 0 || selectedRoute >= routeOptions.size()) return;
+
+        // Não avance manobras nem recalcule a rota com uma posição GNSS imprecisa.
+        // Isso evita instruções precipitadas e recálculos causados por saltos do GPS.
+        if (!location.hasAccuracy() || location.getAccuracy() > 40f) {
+            offRouteReadings = 0;
+            return;
+        }
+
         RoutePlanner.RouteOption route = routeOptions.get(selectedRoute);
         if (currentStepIndex < route.steps.size()) {
             RoutePlanner.Step step = route.steps.get(currentStepIndex);
