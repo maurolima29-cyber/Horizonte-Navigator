@@ -88,3 +88,9 @@ Fontes oficiais verificadas em 16/12/2026:
 ### Restrição de uso de conteúdo COR
 
 A política pública do COR estabelece restrições à reprodução, cópia, distribuição, transformação ou disponibilização de conteúdo sem autorização ou permissão legal. Por isso, o Horizonte abre o aplicativo/portal oficial e não copia nem retransmite imagens, conteúdo ou dados proprietários. Para integração automática, deve-se solicitar autorização ou identificar um conjunto de dados expressamente aberto.
+### Segurança pública: fontes oficiais gratuitas
+
+- ISP Dados (Instituto de Segurança Pública do RJ): https://www.ispdados.rj.gov.br/ — estatísticas e séries históricas de registros criminais.
+- Portal de Dados Abertos do Estado / SEPM: https://www.dadosabertos.rj.gov.br/pt_BR/dataset/dados-incidencias-criminais — conjuntos de incidências e indicadores operacionais da PMERJ; a periodicidade declarada para a base é semestral e a licença aparece como não especificada.
+- Esses dados são úteis para mapa de risco histórico e análise por área/período, mas não devem ser rotulados como alerta de crime em tempo real nem usados para afirmar que um crime ocorreu em determinado endereço quando a base não fornece precisão espacial suficiente.
+- Adicionado o atalho SEGURANÇA na faixa de controles, abrindo o portal ISP Dados. Não há extração automática de dados nesta etapa.
