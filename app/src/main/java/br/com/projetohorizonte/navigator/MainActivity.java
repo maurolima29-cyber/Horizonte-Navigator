@@ -157,7 +157,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, modes);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         modeSpinner.setAdapter(adapter);
-        controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(30), 1f));
+        controls.addView(modeSpinner, new LinearLayout.LayoutParams(dp(138), dp(30)));
 
         TextView cockpitToggle = cockpitButton(cockpitVisible ? "COCKPIT  ●" : "COCKPIT  ○");
         cockpitToggle.setTextSize(9);
@@ -181,7 +181,10 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         corBulletinsButton.setTextSize(8);
         corBulletinsButton.setOnClickListener(v -> openCorBulletins());
         controls.addView(corBulletinsButton, new LinearLayout.LayoutParams(dp(78), dp(30)));
-        topPanel.addView(controls);
+        HorizontalScrollView controlsScroll = new HorizontalScrollView(this);
+        controlsScroll.setHorizontalScrollBarEnabled(false);
+        controlsScroll.addView(controls, new HorizontalScrollView.LayoutParams(-2, -1));
+        topPanel.addView(controlsScroll, new LinearLayout.LayoutParams(-1, dp(34)));
 
         FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
         topParams.setMargins(dp(6), dp(6), dp(6), 0);
