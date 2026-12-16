@@ -3,6 +3,8 @@ package br.com.projetohorizonte.navigator;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
 import android.graphics.Color;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -139,6 +141,12 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         calculate.setTextSize(10);
         calculate.setOnClickListener(v -> calculateRoutes());
         searchRow.addView(calculate, new LinearLayout.LayoutParams(dp(54), dp(38)));
+
+        Button googleMaps = new Button(this);
+        googleMaps.setText("MAPS");
+        googleMaps.setTextSize(9);
+        googleMaps.setOnClickListener(v -> openGoogleMapsNavigation());
+        searchRow.addView(googleMaps, new LinearLayout.LayoutParams(dp(68), dp(38)));
         topPanel.addView(searchRow);
 
         LinearLayout controls = new LinearLayout(this);
@@ -288,6 +296,50 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
                 if (lastLocation != null) centerOnUser();
             });
         });
+    }
+
+    /**
+     * Prova de conceito: entrega o destino ao Google Maps oficial.
+     * O Horizonte não lê ETA, trânsito ou manobras internas do Google Maps.
+     */
+    private void openGoogleMapsNavigation() {
+        String destination = destinationInput.getText().toString().trim();
+        if (destination.isEmpty() && mapDestination != null) {
+            destination = String.format(Locale.US, "%.6f,%.6f",
+                    mapDestination.lat, mapDestination.lon);
+        }
+        if (destination.isEmpty()) {
+            Toast.makeText(this, "Informe um destino ou marque um ponto no mapa.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String travelMode;
+        switch (modeSpinner.getSelectedItemPosition()) {
+            case 2: travelMode = "walking"; break;
+            case 3: travelMode = "transit"; break;
+            case 1:
+                travelMode = "driving";
+                Toast.makeText(this,
+                        "O Google Maps não oferece modo moto universal por este link; será aberta uma rota de carro.",
+                        Toast.LENGTH_LONG).show();
+                break;
+            default: travelMode = "driving";
+        }
+
+        Uri uri = Uri.parse("https://www.google.com/maps/dir/")
+                .buildUpon()
+                .appendQueryParameter("api", "1")
+                .appendQueryParameter("destination", destination)
+                .appendQueryParameter("travelmode", travelMode)
+                .build();
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "Não foi possível abrir o Google Maps ou um navegador compatível.",
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void setCockpitVisible(boolean visible) {
