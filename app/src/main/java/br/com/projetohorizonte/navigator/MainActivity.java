@@ -191,6 +191,11 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         dataButton.setTextSize(8);
         dataButton.setOnClickListener(v -> openPublicInformation("https://www.data.rio/", "DATA.RIO"));
         controls.addView(dataButton, new LinearLayout.LayoutParams(dp(82), dp(30)));
+
+        TextView securityButton = cockpitButton("SEGURANÇA");
+        securityButton.setTextSize(8);
+        securityButton.setOnClickListener(v -> openPublicInformation("https://www.ispdados.rj.gov.br/", "ISP Dados"));
+        controls.addView(securityButton, new LinearLayout.LayoutParams(dp(92), dp(30)));
         HorizontalScrollView controlsScroll = new HorizontalScrollView(this);
         controlsScroll.setHorizontalScrollBarEnabled(false);
         controlsScroll.addView(controls, new HorizontalScrollView.LayoutParams(-2, -1));
