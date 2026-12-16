@@ -282,6 +282,10 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         reading.setTypeface(null, 1);
         reading.setGravity(Gravity.CENTER);
         card.addView(reading, new LinearLayout.LayoutParams(-1, dp(25)));
+        if ("SPEED".equals(label)) speedValue = reading;
+        else if ("HEADING".equals(label)) headingValue = reading;
+        else if ("GPS FIX".equals(label)) gpsValue = reading;
+        else if ("GNSS".equals(label)) satellitesValue = reading;
         TextView units = new TextView(this);
         units.setText(unit);
         units.setTextColor(Color.rgb(145, 174, 191));
