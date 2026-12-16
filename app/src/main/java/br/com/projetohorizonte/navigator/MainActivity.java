@@ -92,116 +92,139 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     }
 
     private void buildCockpit(Bundle state) {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(7, 17, 29));
+        // Mapa em tela cheia: a interface flutua sobre o mapa, como em um navegador moderno.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(5, 13, 22));
 
-        TextView title = new TextView(this);
-        title.setText("HORIZONTE  /  NAVEGAÇÃO");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(17);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setPadding(dp(16), dp(8), dp(16), dp(6));
-        title.setTypeface(null, 1);
-        root.addView(title, new LinearLayout.LayoutParams(-1, dp(42)));
-
-        LinearLayout instruments = new LinearLayout(this);
-        instruments.setOrientation(LinearLayout.HORIZONTAL);
-        instruments.setPadding(dp(8), dp(3), dp(8), dp(7));
-        instruments.setBackgroundColor(Color.rgb(12, 29, 46));
-        speedValue = instrument(instruments, "VELOCIDADE", "-- km/h");
-        headingValue = instrument(instruments, "PROA", "--- °");
-        gpsValue = instrument(instruments, "GPS", "AGUARD.");
-        satellitesValue = instrument(instruments, "GNSS / SATÉLITES", "-- / --");
-        satellitesValue.setTextSize(11);
-        root.addView(instruments, new LinearLayout.LayoutParams(-1, dp(76)));
-
-        FrameLayout mapFrame = new FrameLayout(this);
         mapView = new MapView(this);
         mapView.onCreate(state);
-        mapFrame.addView(mapView, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(mapFrame, new LinearLayout.LayoutParams(-1, 0, 1f));
+        root.addView(mapView, new FrameLayout.LayoutParams(-1, -1));
 
-        ScrollView bottomScroll = new ScrollView(this);
-        bottomScroll.setFillViewport(false);
-        LinearLayout bottom = new LinearLayout(this);
-        bottom.setOrientation(LinearLayout.VERTICAL);
-        bottom.setPadding(dp(10), dp(6), dp(10), dp(8));
-        bottom.setBackgroundColor(Color.rgb(7, 17, 29));
+        // Barra superior: identidade, busca e modo de deslocamento.
+        LinearLayout topPanel = new LinearLayout(this);
+        topPanel.setOrientation(LinearLayout.VERTICAL);
+        topPanel.setPadding(dp(12), dp(8), dp(12), dp(10));
+        topPanel.setBackgroundColor(Color.rgb(232, 8, 20, 34));
 
-        statusValue = new TextView(this);
-        statusValue.setText("MAPA ONLINE • TOQUE E SEGURE NO MAPA PARA MARCAR UM DESTINO");
-        statusValue.setTextColor(Color.rgb(119, 210, 235));
-        statusValue.setTextSize(10);
-        statusValue.setGravity(Gravity.CENTER);
-        bottom.addView(statusValue, new LinearLayout.LayoutParams(-1, dp(27)));
-
-        weatherValue = new TextView(this);
-        weatherValue.setText("CLIMA • aguardando localização");
-        weatherValue.setTextColor(Color.rgb(175, 210, 230));
-        weatherValue.setTextSize(10);
-        weatherValue.setGravity(Gravity.CENTER);
-        bottom.addView(weatherValue, new LinearLayout.LayoutParams(-1, dp(23)));
+        TextView title = new TextView(this);
+        title.setText("HORIZONTE  •  NAVEGAÇÃO INTELIGENTE");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(14);
+        title.setTypeface(null, 1);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        topPanel.addView(title, new LinearLayout.LayoutParams(-1, dp(30)));
 
         destinationInput = new EditText(this);
         destinationInput.setSingleLine(true);
         destinationInput.setTextColor(Color.WHITE);
-        destinationInput.setHintTextColor(Color.rgb(160, 177, 190));
-        destinationInput.setHint("Endereço ou local de destino");
-        destinationInput.setTextSize(14);
-        destinationInput.setPadding(dp(10), 0, dp(10), 0);
-        destinationInput.setBackgroundColor(Color.rgb(24, 43, 59));
-        bottom.addView(destinationInput, new LinearLayout.LayoutParams(-1, dp(46)));
+        destinationInput.setHintTextColor(Color.rgb(170, 190, 207));
+        destinationInput.setHint("Para onde vamos?");
+        destinationInput.setTextSize(15);
+        destinationInput.setPadding(dp(14), 0, dp(14), 0);
+        destinationInput.setBackgroundColor(Color.rgb(28, 48, 66));
+        topPanel.addView(destinationInput, new LinearLayout.LayoutParams(-1, dp(46)));
 
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
         controls.setGravity(Gravity.CENTER_VERTICAL);
+        controls.setPadding(0, dp(5), 0, 0);
+
         modeSpinner = new Spinner(this);
         String[] modes = {"Carro", "Motocicleta (beta)", "A pé", "Transporte público (experimental)"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, modes);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         modeSpinner.setAdapter(adapter);
-        controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(48), 1f));
+        controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(44), 1f));
 
         Button calculate = new Button(this);
-        calculate.setText("CALCULAR ROTAS");
-        calculate.setTextSize(11);
+        calculate.setText("BUSCAR ROTA");
+        calculate.setTextSize(10);
         calculate.setOnClickListener(v -> calculateRoutes());
-        controls.addView(calculate, new LinearLayout.LayoutParams(dp(150), dp(48)));
-        bottom.addView(controls);
+        controls.addView(calculate, new LinearLayout.LayoutParams(dp(132), dp(44)));
+        topPanel.addView(controls);
+
+        FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        topParams.setMargins(dp(8), dp(8), dp(8), 0);
+        root.addView(topPanel, topParams);
+
+        // Painel inferior de instrumentos: linguagem visual inspirada em glass cockpits.
+        LinearLayout cockpit = new LinearLayout(this);
+        cockpit.setOrientation(LinearLayout.VERTICAL);
+        cockpit.setPadding(dp(10), dp(9), dp(10), dp(8));
+        cockpit.setBackgroundColor(Color.rgb(238, 7, 19, 32));
+
+        TextView panelLabel = new TextView(this);
+        panelLabel.setText("FLIGHT DECK  /  DADOS DE NAVEGAÇÃO");
+        panelLabel.setTextColor(Color.rgb(105, 218, 245));
+        panelLabel.setTextSize(10);
+        panelLabel.setTypeface(null, 1);
+        cockpit.addView(panelLabel, new LinearLayout.LayoutParams(-1, dp(18)));
+
+        LinearLayout instruments = new LinearLayout(this);
+        instruments.setOrientation(LinearLayout.HORIZONTAL);
+        instruments.setPadding(0, dp(3), 0, dp(5));
+        speedValue = instrument(instruments, "VELOCIDADE", "-- km/h");
+        headingValue = instrument(instruments, "RUMO", "---°");
+        gpsValue = instrument(instruments, "PRECISÃO GPS", "AGUARD.");
+        satellitesValue = instrument(instruments, "GNSS / SAT", "-- / --");
+        satellitesValue.setTextSize(10);
+        cockpit.addView(instruments, new LinearLayout.LayoutParams(-1, dp(67)));
+
+        nextInstruction = new TextView(this);
+        nextInstruction.setText("AGUARDANDO ROTA  •  Selecione um destino no campo acima ou toque e segure no mapa.");
+        nextInstruction.setTextColor(Color.rgb(255, 218, 130));
+        nextInstruction.setTextSize(12);
+        nextInstruction.setTypeface(null, 1);
+        nextInstruction.setPadding(dp(9), dp(7), dp(9), dp(7));
+        nextInstruction.setBackgroundColor(Color.rgb(25, 43, 57));
+        cockpit.addView(nextInstruction, new LinearLayout.LayoutParams(-1, -2));
 
         routeSummary = new TextView(this);
-        routeSummary.setText("Selecione um destino para comparar trajetos.");
+        routeSummary.setText("ROTA: aguardando planejamento");
         routeSummary.setTextColor(Color.WHITE);
-        routeSummary.setTextSize(12);
-        routeSummary.setPadding(dp(4), dp(4), dp(4), dp(4));
-        bottom.addView(routeSummary, new LinearLayout.LayoutParams(-1, -2));
+        routeSummary.setTextSize(11);
+        routeSummary.setPadding(dp(3), dp(5), dp(3), dp(3));
+        cockpit.addView(routeSummary, new LinearLayout.LayoutParams(-1, -2));
 
         HorizontalScrollView alternativesScroll = new HorizontalScrollView(this);
         alternativesRow = new LinearLayout(this);
         alternativesRow.setOrientation(LinearLayout.HORIZONTAL);
         alternativesScroll.addView(alternativesRow);
-        bottom.addView(alternativesScroll, new LinearLayout.LayoutParams(-1, dp(48)));
+        cockpit.addView(alternativesScroll, new LinearLayout.LayoutParams(-1, dp(42)));
 
-        nextInstruction = new TextView(this);
-        nextInstruction.setText("ORIENTAÇÃO: aguardando planejamento da rota");
-        nextInstruction.setTextColor(Color.rgb(255, 213, 100));
-        nextInstruction.setTextSize(13);
-        nextInstruction.setPadding(dp(6), dp(6), dp(6), dp(6));
-        bottom.addView(nextInstruction, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout lowerInfo = new LinearLayout(this);
+        lowerInfo.setOrientation(LinearLayout.HORIZONTAL);
+        lowerInfo.setGravity(Gravity.CENTER_VERTICAL);
+        statusValue = new TextView(this);
+        statusValue.setText("MAPA ONLINE  •  GPS AGUARDANDO");
+        statusValue.setTextColor(Color.rgb(126, 211, 232));
+        statusValue.setTextSize(9);
+        lowerInfo.addView(statusValue, new LinearLayout.LayoutParams(0, dp(25), 1f));
+        weatherValue = new TextView(this);
+        weatherValue.setText("CLIMA: --");
+        weatherValue.setTextColor(Color.rgb(180, 205, 221));
+        weatherValue.setTextSize(9);
+        lowerInfo.addView(weatherValue, new LinearLayout.LayoutParams(0, dp(25), 1f));
+        cockpit.addView(lowerInfo);
 
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
         Button speak = new Button(this);
-        speak.setText("OUVIR INSTRUÇÃO");
+        speak.setText("VOZ");
+        speak.setTextSize(10);
         speak.setOnClickListener(v -> speakCurrentInstruction());
-        bottom.addView(speak, new LinearLayout.LayoutParams(-1, dp(42)));
-
+        actions.addView(speak, new LinearLayout.LayoutParams(0, dp(40), 1f));
         Button center = new Button(this);
-        center.setText("CENTRALIZAR MINHA POSIÇÃO");
+        center.setText("MINHA POSIÇÃO");
+        center.setTextSize(10);
         center.setOnClickListener(v -> centerOnUser());
-        bottom.addView(center, new LinearLayout.LayoutParams(-1, dp(42)));
+        actions.addView(center, new LinearLayout.LayoutParams(0, dp(40), 1f));
+        cockpit.addView(actions);
 
-        bottomScroll.addView(bottom);
-        root.addView(bottomScroll, new LinearLayout.LayoutParams(-1, dp(258)));
+        FrameLayout.LayoutParams cockpitParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        cockpitParams.setMargins(dp(8), 0, dp(8), dp(8));
+        root.addView(cockpit, cockpitParams);
+
         setContentView(root);
 
         mapView.getMapAsync(mapLibreMap -> {
@@ -209,13 +232,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             map.setStyle(new Style.Builder().fromUri(MAP_STYLE), style -> {
                 mapReady = true;
                 map.setCameraPosition(new CameraPosition.Builder().target(RIO_DEFAULT).zoom(12.0).build());
-                statusValue.setText("MAPA ONLINE • OPENFREEMAP / OPENSTREETMAP");
+                statusValue.setText("MAPA ONLINE  •  OPENFREEMAP / OPENSTREETMAP");
                 map.addOnMapLongClickListener(point -> {
                     mapDestination = new RoutePlanner.Point(point.getLatitude(), point.getLongitude());
                     destinationInput.setText("");
                     statusValue.setText(String.format(Locale.getDefault(),
-                            "DESTINO MARCADO • %.5f, %.5f", point.getLatitude(), point.getLongitude()));
-                    Toast.makeText(this, "Destino marcado. Toque em CALCULAR ROTAS.", Toast.LENGTH_SHORT).show();
+                            "DESTINO MARCADO  •  %.5f, %.5f", point.getLatitude(), point.getLongitude()));
+                    Toast.makeText(this, "Destino marcado. Toque em BUSCAR ROTA.", Toast.LENGTH_SHORT).show();
                     return true;
                 });
                 if (lastLocation != null) centerOnUser();
