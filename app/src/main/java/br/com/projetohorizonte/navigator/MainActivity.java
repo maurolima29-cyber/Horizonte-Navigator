@@ -74,6 +74,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private long lastRerouteAt;
     private GnssStatus.Callback gnssCallback;
     private int satellitesInView, satellitesUsed;
+    private String constellationSummary = "GNSS: aguardando sinais";
     private boolean mapReady;
     private TextToSpeech speech;
 
@@ -110,7 +111,8 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         speedValue = instrument(instruments, "VELOCIDADE", "-- km/h");
         headingValue = instrument(instruments, "PROA", "--- °");
         gpsValue = instrument(instruments, "GPS", "AGUARD.");
-        satellitesValue = instrument(instruments, "SATÉLITES", "-- / --");
+        satellitesValue = instrument(instruments, "GNSS / SATÉLITES", "-- / --");
+        satellitesValue.setTextSize(11);
         root.addView(instruments, new LinearLayout.LayoutParams(-1, dp(76)));
 
         FrameLayout mapFrame = new FrameLayout(this);
@@ -471,12 +473,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
                 }
             }
         }
-        float nearest = Float.MAX_VALUE;
-        for (RoutePlanner.Point p : route.points) {
-            float[] d = new float[1];
-            Location.distanceBetween(location.getLatitude(), location.getLongitude(), p.lat, p.lon, d);
-            if (d[0] < nearest) nearest = d[0];
-        }
+        float nearest = distanceToRouteMeters(location.getLatitude(), location.getLongitude(), route.points);
         if (nearest > 75f) offRouteReadings++; else offRouteReadings = 0;
         if (offRouteReadings >= 3 && System.currentTimeMillis() - lastRerouteAt > 30000L
                 && activeDestination != null) {
@@ -513,6 +510,30 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         }
     }
 
+    // Distância aproximada ao segmento mais próximo da rota, não apenas ao vértice.
+    private float distanceToRouteMeters(double lat, double lon, List<RoutePlanner.Point> points) {
+        if (points == null || points.isEmpty()) return Float.MAX_VALUE;
+        if (points.size() == 1) {
+            float[] d = new float[1];
+            Location.distanceBetween(lat, lon, points.get(0).lat, points.get(0).lon, d);
+            return d[0];
+        }
+        double cosLat = Math.cos(Math.toRadians(lat));
+        double px = lon * cosLat * 111320.0, py = lat * 110540.0;
+        double best = Double.MAX_VALUE;
+        for (int i = 1; i < points.size(); i++) {
+            RoutePlanner.Point a = points.get(i - 1), b = points.get(i);
+            double ax = a.lon * cosLat * 111320.0, ay = a.lat * 110540.0;
+            double bx = b.lon * cosLat * 111320.0, by = b.lat * 110540.0;
+            double dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+            double t = len2 == 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / len2;
+            t = Math.max(0, Math.min(1, t));
+            double ex = px - (ax + t * dx), ey = py - (ay + t * dy);
+            best = Math.min(best, Math.sqrt(ex * ex + ey * ey));
+        }
+        return (float) best;
+    }
+
     private void registerGnss() {
         if (Build.VERSION.SDK_INT < 24 ||
                 checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return;
@@ -520,12 +541,24 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             if (gnssCallback == null) gnssCallback = new GnssStatus.Callback() {
                 @Override public void onSatelliteStatusChanged(GnssStatus status) {
                     int visible = status.getSatelliteCount(), used = 0;
-                    for (int i = 0; i < visible; i++) if (status.usedInFix(i)) used++;
+                    int gps = 0, galileo = 0, glonass = 0, beidou = 0, other = 0;
+                    for (int i = 0; i < visible; i++) {
+                        if (status.usedInFix(i)) used++;
+                        switch (status.getConstellationType(i)) {
+                            case GnssStatus.CONSTELLATION_GPS: gps++; break;
+                            case GnssStatus.CONSTELLATION_GALILEO: galileo++; break;
+                            case GnssStatus.CONSTELLATION_GLONASS: glonass++; break;
+                            case GnssStatus.CONSTELLATION_BEIDOU: beidou++; break;
+                            default: other++; break;
+                        }
+                    }
                     satellitesInView = visible;
                     satellitesUsed = used;
+                    constellationSummary = "GPS " + gps + " • GAL " + galileo + " • GLO " + glonass
+                            + " • BDS " + beidou + (other > 0 ? " • OUT " + other : "");
                     mainHandler.post(() -> {
                         if (satellitesValue != null)
-                            satellitesValue.setText(satellitesUsed + " / " + satellitesInView);
+                            satellitesValue.setText(satellitesUsed + "/" + satellitesInView + "\n" + constellationSummary);
                     });
                 }
             };
