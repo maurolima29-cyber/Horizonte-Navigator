@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -82,7 +83,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private boolean mapReady;
     private TextToSpeech speech;
     private LinearLayout cockpitLeftRail, cockpitRightRail;
-    private Button startNavigationButton;
+    private TextView startNavigationButton;
     private boolean cockpitVisible;
     private TextView altitudeValue;
 
@@ -137,14 +138,12 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         destinationInput.setBackgroundColor(Color.rgb(19, 39, 56));
         searchRow.addView(destinationInput, new LinearLayout.LayoutParams(0, dp(34), 1f));
 
-        Button calculate = new Button(this);
-        calculate.setText("IR");
+        TextView calculate = cockpitButton("IR  ›");
         calculate.setTextSize(10);
         calculate.setOnClickListener(v -> calculateRoutes());
         searchRow.addView(calculate, new LinearLayout.LayoutParams(dp(54), dp(38)));
 
-        Button googleMaps = new Button(this);
-        googleMaps.setText("MAPS");
+        TextView googleMaps = cockpitButton("MAPS  ↗");
         googleMaps.setTextSize(9);
         googleMaps.setOnClickListener(v -> openGoogleMapsNavigation());
         searchRow.addView(googleMaps, new LinearLayout.LayoutParams(dp(68), dp(38)));
@@ -160,17 +159,15 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         modeSpinner.setAdapter(adapter);
         controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(30), 1f));
 
-        Button cockpitToggle = new Button(this);
-        cockpitToggle.setText(cockpitVisible ? "COCKPIT: ON" : "COCKPIT: OFF");
+        TextView cockpitToggle = cockpitButton(cockpitVisible ? "COCKPIT  ●" : "COCKPIT  ○");
         cockpitToggle.setTextSize(9);
         cockpitToggle.setOnClickListener(v -> {
             setCockpitVisible(!cockpitVisible);
-            cockpitToggle.setText(cockpitVisible ? "COCKPIT: ON" : "COCKPIT: OFF");
+            cockpitToggle.setText(cockpitVisible ? "COCKPIT  ●" : "COCKPIT  ○");
         });
         controls.addView(cockpitToggle, new LinearLayout.LayoutParams(dp(108), dp(30)));
 
-        Button hudButton = new Button(this);
-        hudButton.setText("HUD");
+        TextView hudButton = cockpitButton("HUD  ◈");
         hudButton.setTextSize(9);
         hudButton.setOnClickListener(v -> requestHudOverlay());
         controls.addView(hudButton, new LinearLayout.LayoutParams(dp(62), dp(30)));
@@ -245,21 +242,18 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER_VERTICAL);
-        startNavigationButton = new Button(this);
-        startNavigationButton.setText("INICIAR");
+        startNavigationButton = cockpitButton("INICIAR  ▶");
         startNavigationButton.setTextSize(9);
         startNavigationButton.setEnabled(false);
         startNavigationButton.setOnClickListener(v -> startNavigation());
         actions.addView(startNavigationButton, new LinearLayout.LayoutParams(0, dp(34), 1.1f));
 
-        Button speak = new Button(this);
-        speak.setText("VOZ");
+        TextView speak = cockpitButton("VOZ  ♪");
         speak.setTextSize(9);
         speak.setOnClickListener(v -> speakCurrentInstruction());
         actions.addView(speak, new LinearLayout.LayoutParams(0, dp(34), 0.8f));
 
-        Button center = new Button(this);
-        center.setText("CENTRALIZAR");
+        TextView center = cockpitButton("CENTRALIZAR  ⊙");
         center.setTextSize(9);
         center.setOnClickListener(v -> centerOnUser());
         actions.addView(center, new LinearLayout.LayoutParams(0, dp(38), 1f));
@@ -388,6 +382,36 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             cockpitLeftRail.setVisibility(cockpitVisible ? View.VISIBLE : View.GONE);
         if (cockpitRightRail != null)
             cockpitRightRail.setVisibility(cockpitVisible ? View.VISIBLE : View.GONE);
+    }
+
+    /** Controles visuais próprios do cockpit; evita o estilo padrão de botões Android. */
+    private TextView cockpitButton(String label) {
+        TextView control = new TextView(this);
+        control.setText(label);
+        control.setTextColor(Color.rgb(154, 231, 247));
+        control.setTextSize(10);
+        control.setTypeface(null, 1);
+        control.setGravity(Gravity.CENTER);
+        control.setPadding(dp(9), 0, dp(9), 0);
+        GradientDrawable background = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(20, 48, 67), Color.rgb(8, 24, 39)});
+        background.setCornerRadius(dp(7));
+        background.setStroke(dp(1), Color.rgb(48, 126, 151));
+        control.setBackground(background);
+        control.setClickable(true);
+        control.setFocusable(true);
+        control.setMinHeight(dp(32));
+        control.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                view.setAlpha(0.72f);
+            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                view.setAlpha(1f);
+            }
+            return false;
+        });
+        return control;
     }
 
     private LinearLayout sideInstrument(String label, String value, String unit) {
