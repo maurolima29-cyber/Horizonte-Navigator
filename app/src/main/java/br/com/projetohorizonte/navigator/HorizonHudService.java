@@ -5,7 +5,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -19,13 +18,15 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -33,12 +34,17 @@ import java.util.Locale;
 
 public class HorizonHudService extends Service implements LocationListener, SensorEventListener {
     private static final String CHANNEL_ID = "horizonte_hud";
+    private static final long WEATHER_REFRESH_MS = 15L * 60L * 1000L;
     private WindowManager windowManager;
     private View hudView;
-    private TextView speedText, headingText, gpsText;
+    private TextView speedText, headingText, gpsText, weatherText;
     private LocationManager locationManager;
     private SensorManager sensorManager;
     private boolean locationStarted;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private long lastWeatherRequestAt;
+    private double lastWeatherLatitude = Double.NaN;
+    private double lastWeatherLongitude = Double.NaN;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -59,14 +65,14 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         if (Build.VERSION.SDK_INT >= 26) {
             return new Notification.Builder(this, CHANNEL_ID)
                     .setContentTitle("Horizonte HUD ativo")
-                    .setContentText("Instrumentos de GPS e direção sobre o Google Maps")
+                    .setContentText("GPS, direção e contexto meteorológico")
                     .setSmallIcon(android.R.drawable.ic_menu_compass)
                     .setOngoing(true)
                     .build();
         }
         return new Notification.Builder(this)
                 .setContentTitle("Horizonte HUD ativo")
-                .setContentText("Instrumentos de GPS e direção")
+                .setContentText("GPS, direção e contexto meteorológico")
                 .setSmallIcon(android.R.drawable.ic_menu_compass)
                 .setOngoing(true)
                 .build();
@@ -113,6 +119,20 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         speedText = instrument(panel, "VELOCIDADE", "-- km/h");
         headingText = instrument(panel, "RUMO", "---°");
         gpsText = instrument(panel, "GPS", "Aguardando sinal");
+
+        weatherText = new TextView(this);
+        weatherText.setText("CLIMA  •  aguardando posição GPS");
+        weatherText.setTextColor(Color.rgb(190, 226, 239));
+        weatherText.setTextSize(9);
+        weatherText.setPadding(2, 7, 2, 5);
+        weatherText.setMaxWidth((int) (280 * getResources().getDisplayMetrics().density));
+        panel.addView(weatherText);
+
+        TextView attribution = new TextView(this);
+        attribution.setText("Previsão por modelo • Open-Meteo");
+        attribution.setTextColor(Color.rgb(125, 169, 188));
+        attribution.setTextSize(8);
+        panel.addView(attribution);
 
         TextView dragHint = new TextView(this);
         dragHint.setText("Arraste pelo cabeçalho • × fechar");
@@ -183,6 +203,32 @@ public class HorizonHudService extends Service implements LocationListener, Sens
                 (location.hasSpeed() ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h"));
         if (gpsText != null) gpsText.setText("GPS  " +
                 (location.hasAccuracy() ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "fix ativo"));
+        refreshWeatherIfNeeded(location);
+    }
+
+    private void refreshWeatherIfNeeded(Location location) {
+        long now = SystemClock.elapsedRealtime();
+        boolean first = lastWeatherRequestAt == 0L;
+        boolean timeElapsed = now - lastWeatherRequestAt >= WEATHER_REFRESH_MS;
+        boolean moved = !Double.isNaN(lastWeatherLatitude)
+                && location.distanceTo(locationFrom(lastWeatherLatitude, lastWeatherLongitude)) >= 1500f;
+        if (!first && !timeElapsed && !moved) return;
+
+        lastWeatherRequestAt = now;
+        lastWeatherLatitude = location.getLatitude();
+        lastWeatherLongitude = location.getLongitude();
+        if (weatherText != null) weatherText.setText("CLIMA  •  consultando modelo para sua posição...");
+        WeatherClient.fetch(lastWeatherLatitude, lastWeatherLongitude, summary ->
+                mainHandler.post(() -> {
+                    if (weatherText != null && hudView != null) weatherText.setText("CLIMA  •  " + summary);
+                }));
+    }
+
+    private Location locationFrom(double latitude, double longitude) {
+        Location point = new Location("horizonte-last-weather");
+        point.setLatitude(latitude);
+        point.setLongitude(longitude);
+        return point;
     }
 
     @Override public void onSensorChanged(SensorEvent event) {
@@ -210,6 +256,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
             try { locationManager.removeUpdates(this); } catch (Exception ignored) { }
         }
         if (sensorManager != null) sensorManager.unregisterListener(this);
+        mainHandler.removeCallbacksAndMessages(null);
         if (hudView != null && windowManager != null) {
             try { windowManager.removeView(hudView); } catch (Exception ignored) { }
         }
