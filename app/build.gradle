@@ -7,12 +7,12 @@ android {
         applicationId 'br.com.projetohorizonte.navigator'
         minSdk 23
         targetSdk 30
-        versionCode 9
-        versionName '0.4.2-dev'
+        versionCode 10
+        versionName '0.4.3-dev'
     }
     buildTypes {
         debug {
-            applicationIdSuffix '.test2'
+            applicationIdSuffix '.test3'
             signingConfig signingConfigs.debug
         }
     }
