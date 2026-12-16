@@ -1,0 +1,229 @@
+package br.com.projetohorizonte.navigator;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/**
+ * Tela principal do Horizonte: centro de comando periférico.
+ * O Google Maps é aberto como aplicativo hospedeiro; o mapa MapLibre permanece
+ * acessível como modo alternativo pela MainActivity.
+ */
+public class HostActivity extends Activity {
+    private static final int OVERLAY_REQUEST = 81;
+    private static final int LOCATION_REQUEST = 82;
+    private TextView status;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        buildHome();
+    }
+
+    private void buildHome() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.rgb(4, 11, 19));
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18), dp(22), dp(18), dp(20));
+        scroll.addView(root);
+
+        TextView title = new TextView(this);
+        title.setText("HORIZONTE");
+        title.setTextColor(Color.rgb(91, 222, 248));
+        title.setTextSize(26);
+        title.setTypeface(null, 1);
+        root.addView(title);
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("NAVEGAÇÃO INTELIGENTE  •  CENTRO DE COMANDO");
+        subtitle.setTextColor(Color.rgb(164, 204, 221));
+        subtitle.setTextSize(11);
+        subtitle.setPadding(0, dp(3), 0, dp(18));
+        root.addView(subtitle);
+
+        TextView explanation = new TextView(this);
+        explanation.setText("O Google Maps será sua tela principal de navegação. Digite o destino e escolha a rota diretamente nele. O Horizonte acompanha ao redor, com instrumentos e alertas próprios.");
+        explanation.setTextColor(Color.WHITE);
+        explanation.setTextSize(14);
+        explanation.setLineSpacing(dp(3), 1f);
+        explanation.setPadding(dp(13), dp(13), dp(13), dp(13));
+        explanation.setBackground(face(Color.rgb(15, 34, 49), Color.rgb(40, 111, 137)));
+        root.addView(explanation, matchWrap());
+        
+        TextView maps = command("ABRIR GOOGLE MAPS  ↗", true);
+        maps.setOnClickListener(v -> openGoogleMaps());
+        LinearLayout.LayoutParams mapsParams = matchWrap();
+        mapsParams.topMargin = dp(22);
+        root.addView(maps, mapsParams);
+
+        TextView hud = command("ATIVAR PAINEL HUD  ◈", false);
+        hud.setOnClickListener(v -> enableHud());
+        LinearLayout.LayoutParams hudParams = matchWrap();
+        hudParams.topMargin = dp(10);
+        root.addView(hud, hudParams);
+
+        TextView fallback = command("MAPA ALTERNATIVO DO HORIZONTE", false);
+        fallback.setOnClickListener(v -> startActivity(new Intent(this, MainActivity.class)));
+        LinearLayout.LayoutParams fallbackParams = matchWrap();
+        fallbackParams.topMargin = dp(10);
+        root.addView(fallback, fallbackParams);
+
+        TextView sourcesTitle = new TextView(this);
+        sourcesTitle.setText("CENTRAIS E FONTES PÚBLICAS");
+        sourcesTitle.setTextColor(Color.rgb(91, 222, 248));
+        sourcesTitle.setTextSize(12);
+        sourcesTitle.setTypeface(null, 1);
+        sourcesTitle.setPadding(0, dp(24), 0, dp(8));
+        root.addView(sourcesTitle);
+
+        addSource(root, "COR RIO  •  CÂMERAS E OCORRÊNCIAS", () -> openCor());
+        addSource(root, "INFORMES DO COR", () -> openUrl("https://cor.rio/ultimas-noticias/"));
+        addSource(root, "ALERTA RIO  •  TEMPO E CHUVAS", () -> openUrl("https://alertario.rio.rj.gov.br/"));
+        addSource(root, "DATA.RIO  •  DADOS MUNICIPAIS", () -> openUrl("https://www.data.rio/"));
+        addSource(root, "ISP DADOS  •  SEGURANÇA PÚBLICA", () -> openUrl("https://www.ispdados.rj.gov.br/"));
+
+        status = new TextView(this);
+        status.setText("SISTEMA PRONTO  •  MAPS E HUD SÃO INDEPENDENTES");
+        status.setTextColor(Color.rgb(126, 211, 232));
+        status.setTextSize(11);
+        status.setPadding(0, dp(20), 0, 0);
+        root.addView(status);
+        setContentView(scroll);
+    }
+
+    private void enableHud() {
+        if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+            status.setText("AUTORIZAÇÃO NECESSÁRIA  •  habilite a sobreposição do Horizonte.");
+            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(permission, OVERLAY_REQUEST);
+            return;
+        }
+        requestLocationAndStartHud();
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == OVERLAY_REQUEST) {
+            if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) {
+                requestLocationAndStartHud();
+            } else {
+                status.setText("HUD DESATIVADO  •  permissão de sobreposição não concedida.");
+            }
+        }
+    }
+
+    private void requestLocationAndStartHud() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION_REQUEST);
+            return;
+        }
+        startHud();
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == LOCATION_REQUEST) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startHud();
+            else status.setText("HUD SEM GPS  •  permissão de localização não concedida.");
+        }
+    }
+
+    private void startHud() {
+        try {
+            Intent service = new Intent(this, HorizonHudService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+            else startService(service);
+            status.setText("HUD SOLICITADO  •  abra o Google Maps para usar o painel sobre ele.");
+            Toast.makeText(this, "Painel Horizonte ativado. Agora abra o Google Maps.", Toast.LENGTH_LONG).show();
+        } catch (SecurityException e) {
+            status.setText("NÃO FOI POSSÍVEL INICIAR O HUD  •  verifique as permissões.");
+        }
+    }
+
+    private void openGoogleMaps() {
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");
+            if (launch != null) {
+                startActivity(launch);
+            } else {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps")));
+            }
+        } catch (Exception e) {
+            status.setText("GOOGLE MAPS NÃO PÔDE SER ABERTO NESTE APARELHO.");
+            Toast.makeText(this, "Instale ou atualize o Google Maps para continuar.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void openCor() {
+        final String packageName = "bugarin.t.comando";
+        try {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launch != null) startActivity(launch);
+            else openUrl("https://play.google.com/store/apps/details?id=" + packageName);
+        } catch (Exception e) { openUrl("https://cor.rio/"); }
+    }
+
+    private void openUrl(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception e) { Toast.makeText(this, "Não foi possível abrir a fonte selecionada.", Toast.LENGTH_SHORT).show(); }
+    }
+
+    private void addSource(LinearLayout parent, String label, Runnable action) {
+        TextView item = command(label, false);
+        item.setTextSize(10);
+        item.setOnClickListener(v -> action.run());
+        LinearLayout.LayoutParams p = matchWrap();
+        p.topMargin = dp(6);
+        parent.addView(item, p);
+    }
+
+    private TextView command(String label, boolean primary) {
+        TextView view = new TextView(this);
+        view.setText(label);
+        view.setTextColor(primary ? Color.rgb(5, 22, 33) : Color.rgb(154, 231, 247));
+        view.setTextSize(primary ? 15 : 12);
+        view.setTypeface(null, 1);
+        view.setGravity(Gravity.CENTER);
+        view.setPadding(dp(12), dp(15), dp(12), dp(15));
+        view.setBackground(face(primary ? Color.rgb(91, 222, 248) : Color.rgb(13, 32, 47),
+                primary ? Color.rgb(145, 239, 255) : Color.rgb(48, 133, 160)));
+        view.setClickable(true);
+        view.setFocusable(true);
+        return view;
+    }
+
+    private GradientDrawable face(int fill, int stroke) {
+        GradientDrawable d = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{fill, Color.rgb(Math.max(0, Color.red(fill)-5),
+                        Math.max(0, Color.green(fill)-5), Math.max(0, Color.blue(fill)-5))});
+        d.setCornerRadius(dp(10));
+        d.setStroke(dp(1), stroke);
+        return d;
+    }
+
+    private LinearLayout.LayoutParams matchWrap() {
+        return new LinearLayout.LayoutParams(-1, -2);
+    }
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+}
