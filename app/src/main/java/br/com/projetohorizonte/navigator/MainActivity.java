@@ -59,7 +59,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private MapLibreMap map;
     private SensorManager sensorManager;
     private LocationManager locationManager;
-    private TextView speedValue, headingValue, gpsValue, satellitesValue, statusValue, routeSummary, nextInstruction;
+    private TextView speedValue, headingValue, gpsValue, satellitesValue, statusValue, routeSummary, nextInstruction, weatherValue;
     private EditText destinationInput;
     private Spinner modeSpinner;
     private LinearLayout alternativesRow;
@@ -72,6 +72,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private int currentStepIndex;
     private int offRouteReadings;
     private long lastRerouteAt;
+    private long lastWeatherRequestAt;
     private GnssStatus.Callback gnssCallback;
     private int satellitesInView, satellitesUsed;
     private String constellationSummary = "GNSS: aguardando sinais";
@@ -134,6 +135,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         statusValue.setTextSize(10);
         statusValue.setGravity(Gravity.CENTER);
         bottom.addView(statusValue, new LinearLayout.LayoutParams(-1, dp(27)));
+
+        weatherValue = new TextView(this);
+        weatherValue.setText("CLIMA • aguardando localização");
+        weatherValue.setTextColor(Color.rgb(175, 210, 230));
+        weatherValue.setTextSize(10);
+        weatherValue.setGravity(Gravity.CENTER);
+        bottom.addView(weatherValue, new LinearLayout.LayoutParams(-1, dp(23)));
 
         destinationInput = new EditText(this);
         destinationInput.setSingleLine(true);
@@ -390,11 +398,22 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     @Override public void onLocationChanged(Location location) {
         lastLocation = location;
         if (navigationActive) updateNavigation(location);
+        if (System.currentTimeMillis() - lastWeatherRequestAt >= 15L * 60L * 1000L) refreshWeather(location);
         if (speedValue != null) speedValue.setText(location.hasSpeed()
                 ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h");
         if (gpsValue != null) gpsValue.setText(location.hasAccuracy()
                 ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "ATIVO");
         if (mapReady && map != null && map.getCameraPosition().zoom < 13.0) centerOnUser();
+    }
+
+    private void refreshWeather(Location location) {
+        lastWeatherRequestAt = System.currentTimeMillis();
+        if (weatherValue != null) weatherValue.setText("CLIMA • atualizando previsão...");
+        WeatherClient.fetch(location.getLatitude(), location.getLongitude(), summary ->
+                mainHandler.post(() -> {
+                    if (weatherValue != null)
+                        weatherValue.setText(summary + " • Weather data by Open-Meteo");
+                }));
     }
 
     private void centerOnUser() {
