@@ -35,7 +35,7 @@ Implementado no código (aguardando compilação e validação desta etapa):
 
 ## Fontes e custos
 
-Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As APIs públicas Valhalla e Nominatim são gratuitas sob fair use, mas têm limites e não oferecem SLA. A API Nominatim exige no máximo 1 requisição por segundo para a aplicação inteira e proíbe autocomplete no cliente; a limitação local não garante escala multiusuário. O serviço Valhalla pede identificação X-Client-Id e contato prévio quando o app for publicado. A disponibilidade de transporte público depende de dados GTFS no servidor.
+Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As APIs públicas Valhalla e Nominatim são gratuitas sob fair use, mas têm limites e não oferecem SLA. A consulta meteorológica Open-Meteo é gratuita sem chave apenas para uso não comercial, limitada a 10.000 chamadas/dia e exige atribuição CC BY 4.0. A API Nominatim exige no máximo 1 requisição por segundo para a aplicação inteira e proíbe autocomplete no cliente; a limitação local não garante escala multiusuário. O serviço Valhalla pede identificação X-Client-Id e contato prévio quando o app for publicado. A disponibilidade de transporte público depende de dados GTFS no servidor.
 
 ## Build
 
