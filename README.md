@@ -47,3 +47,8 @@ Consulte [docs/OPEN_STACK_ARCHITECTURE.md](docs/OPEN_STACK_ARCHITECTURE.md). As 
 ## Build
 
 O workflow Android valida compilação, assinatura de teste e metadados do APK. Um build bem-sucedido prova apenas que o pacote foi compilado; não prova a conclusão das funções nem substitui testes no aparelho.
+
+
+### Controle de poluição visual
+
+Os instrumentos laterais do cockpit podem ser ligados ou desligados pelo botão `COCKPIT: ON/OFF` no cabeçalho. A preferência é salva localmente no aparelho e restaurada na próxima abertura. Ao ocultar os instrumentos, o mapa fica mais livre; os controles essenciais e o painel compacto de navegação permanecem disponíveis.
