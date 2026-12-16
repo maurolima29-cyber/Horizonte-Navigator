@@ -19,7 +19,8 @@ Implementado no código (aguardando compilação e validação desta etapa):
 - Leitura local por voz das instruções de manobra conforme o GPS se aproxima dos pontos retornados pelo servidor.
 - Progressão automática dos passos da rota com gatilho de proximidade.
 - Detecção preliminar de afastamento do traçado e tentativa de recálculo automático, com intervalo mínimo de 30 segundos entre tentativas.
-- Contagem de satélites GNSS visíveis e usados na solução de posição, quando suportada pelo Android/aparelho.
+- Contagem de satélites GNSS visíveis/usados e resumo por constelação GPS, Galileo, GLONASS e BeiDou, quando suportado pelo aparelho.
+- Condições meteorológicas atuais (temperatura, precipitação e vento) consultadas a cada 15 minutos, com atribuição Open-Meteo.
 
 ## O que ainda não está implementado
 
