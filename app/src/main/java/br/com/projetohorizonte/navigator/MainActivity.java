@@ -317,12 +317,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         switch (modeSpinner.getSelectedItemPosition()) {
             case 2: travelMode = "walking"; break;
             case 3: travelMode = "transit"; break;
-            case 1:
-                travelMode = "driving";
-                Toast.makeText(this,
-                        "O Google Maps não oferece modo moto universal por este link; será aberta uma rota de carro.",
-                        Toast.LENGTH_LONG).show();
-                break;
+            case 1: travelMode = "two-wheeler"; break;
             default: travelMode = "driving";
         }
 
