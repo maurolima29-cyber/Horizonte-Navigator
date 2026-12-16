@@ -60,4 +60,17 @@ Começar a transformar o HUD periférico em um painel contextual, mantendo o Goo
 - Modo compacto/minimizado do HUD.
 - Medição de consumo e estabilidade em uso prolongado.
 
-**Estado:** implementação de consulta meteorológica contextual concluída no código e aguardando CI e teste físico Android 11. Não declarar recurso validado até executar os testes.
+## Resultado da compilação automatizada
+
+- Workflow run 97: https://github.com/maurolima29-cyber/Horizonte-Navigator/actions/runs/49926721460
+- Commit compilado: `7d910c7a013290f282724f9ccba22ebad56f6616`
+- Build Android: sucesso.
+- Verificação de assinatura v1/v2: sucesso.
+- Metadados confirmados pelo aapt: package `br.com.projetohorizonte.navigator.test10`, versionCode 17, versionName `0.5.0-dev`, minSdk 23, targetSdk 30.
+- Verificação de ausência de Accessibility Service: sucesso.
+- Artefato: `HorizonteNavigator-development-validation`, artifact ID `17058806885`.
+- SHA-256 do APK extraído: `86e4af929a4a814cb668392c362c617d8997d15228fe43bc2dc385d96d95a4dd`.
+
+Houve tentativas de CI que falharam porque Maven Central respondeu HTTP 429 ao baixar MapLibre; a execução 97 foi concluída com sucesso. Foi acrescentado um espelho GCS de Maven Central como rota alternativa e verificações estáticas da integração contextual no workflow. A nova execução com essas verificações e o espelho ainda precisa ser acompanhada separadamente.
+
+**Estado:** implementação meteorológica compilada e aprovada nas verificações automatizadas da execução 97. Ainda não validada em aparelho Android 11; o teste real de rede, GPS, apresentação no HUD e continuidade do Maps permanece pendente.
