@@ -9,8 +9,8 @@ Branch: `development/horizonte-cockpit-open-stack`
 Implementado no código (aguardando compilação e validação desta etapa):
 - MapLibre Native Android com renderizador OpenGL.
 - Estilo cartográfico OpenFreeMap baseado em dados OpenStreetMap.
-- Interface de navegação com mapa em tela cheia e controles sobrepostos, em vez de formulário abaixo do mapa.
-- Painel inferior inspirado em glass cockpit, com velocidade, rumo, precisão GPS e estado GNSS; busca e modo de transporte no topo.
+- Interface de navegação com mapa central amplo, com instrumentos de cockpit distribuídos nas laterais e painéis compactos sobrepostos.
+- Cockpit terrestre em trilhos laterais: velocidade e rumo à esquerda; precisão GPS e satélites GNSS à direita; busca e modo de transporte no topo; painel compacto de rota na base.
 - Instrução da próxima manobra, resumo da rota, alternativas e comandos de voz integrados ao painel.
 - Centralização da posição.
 - Seleção de destino por endereço (busca pontual) ou toque prolongado no mapa.
