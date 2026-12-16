@@ -49,7 +49,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity implements SensorEventListener, LocationListener {
     private static final int LOCATION_REQUEST = 41;
-    private static final String MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+    private static final String MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
     private static final LatLng RIO_DEFAULT = new LatLng(-22.8529, -43.2530);
     private static final String ROUTE_SOURCE = "horizonte-route-source";
     private static final String ROUTE_LAYER = "horizonte-route-layer";
@@ -110,7 +110,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
         LinearLayout topPanel = new LinearLayout(this);
         topPanel.setOrientation(LinearLayout.VERTICAL);
-        topPanel.setPadding(dp(10), dp(5), dp(10), dp(6));
+        topPanel.setPadding(dp(9), dp(3), dp(9), dp(4));
         topPanel.setBackgroundColor(Color.argb(238, 5, 17, 29));
 
         TextView title = new TextView(this);
@@ -119,7 +119,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         title.setTextSize(11);
         title.setTypeface(null, 1);
         title.setGravity(Gravity.CENTER_VERTICAL);
-        topPanel.addView(title, new LinearLayout.LayoutParams(-1, dp(20)));
+        topPanel.addView(title, new LinearLayout.LayoutParams(-1, dp(18)));
 
         LinearLayout searchRow = new LinearLayout(this);
         searchRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -132,13 +132,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         destinationInput.setTextSize(14);
         destinationInput.setPadding(dp(10), 0, dp(8), 0);
         destinationInput.setBackgroundColor(Color.rgb(19, 39, 56));
-        searchRow.addView(destinationInput, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        searchRow.addView(destinationInput, new LinearLayout.LayoutParams(0, dp(34), 1f));
 
         Button calculate = new Button(this);
         calculate.setText("IR");
         calculate.setTextSize(10);
         calculate.setOnClickListener(v -> calculateRoutes());
-        searchRow.addView(calculate, new LinearLayout.LayoutParams(dp(58), dp(42)));
+        searchRow.addView(calculate, new LinearLayout.LayoutParams(dp(54), dp(38)));
         topPanel.addView(searchRow);
 
         LinearLayout controls = new LinearLayout(this);
@@ -149,7 +149,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, modes);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         modeSpinner.setAdapter(adapter);
-        controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(35), 1f));
+        controls.addView(modeSpinner, new LinearLayout.LayoutParams(0, dp(30), 1f));
 
         Button cockpitToggle = new Button(this);
         cockpitToggle.setText(cockpitVisible ? "COCKPIT: ON" : "COCKPIT: OFF");
@@ -158,7 +158,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             setCockpitVisible(!cockpitVisible);
             cockpitToggle.setText(cockpitVisible ? "COCKPIT: ON" : "COCKPIT: OFF");
         });
-        controls.addView(cockpitToggle, new LinearLayout.LayoutParams(dp(112), dp(35)));
+        controls.addView(cockpitToggle, new LinearLayout.LayoutParams(dp(108), dp(30)));
         topPanel.addView(controls);
 
         FrameLayout.LayoutParams topParams = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
@@ -168,14 +168,14 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         cockpitLeftRail = new LinearLayout(this);
         cockpitLeftRail.setTag("cockpit_left_rail");
         cockpitLeftRail.setOrientation(LinearLayout.VERTICAL);
-        cockpitLeftRail.setPadding(dp(3), dp(4), dp(3), dp(4));
+        cockpitLeftRail.setPadding(dp(3), dp(3), dp(3), dp(3));
         cockpitLeftRail.setBackgroundColor(Color.argb(224, 5, 18, 31));
         cockpitLeftRail.addView(sideInstrument("SPEED", "—", "km/h"));
         View leftDivider = new View(this);
         leftDivider.setBackgroundColor(Color.rgb(39, 103, 128));
         cockpitLeftRail.addView(leftDivider, new LinearLayout.LayoutParams(-1, dp(1)));
         cockpitLeftRail.addView(sideInstrument("HEADING", "—", "graus"));
-        FrameLayout.LayoutParams leftParams = new FrameLayout.LayoutParams(dp(68), -2,
+        FrameLayout.LayoutParams leftParams = new FrameLayout.LayoutParams(dp(76), -2,
                 Gravity.CENTER_VERTICAL | Gravity.LEFT);
         leftParams.setMargins(dp(5), dp(8), 0, dp(8));
         root.addView(cockpitLeftRail, leftParams);
@@ -183,7 +183,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         cockpitRightRail = new LinearLayout(this);
         cockpitRightRail.setTag("cockpit_right_rail");
         cockpitRightRail.setOrientation(LinearLayout.VERTICAL);
-        cockpitRightRail.setPadding(dp(3), dp(4), dp(3), dp(4));
+        cockpitRightRail.setPadding(dp(3), dp(3), dp(3), dp(3));
         cockpitRightRail.setBackgroundColor(Color.argb(224, 5, 18, 31));
         cockpitRightRail.addView(sideInstrument("GPS FIX", "—", "precisão"));
         View rightDivider = new View(this);
@@ -202,22 +202,22 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
         LinearLayout lowerPanel = new LinearLayout(this);
         lowerPanel.setOrientation(LinearLayout.VERTICAL);
-        lowerPanel.setPadding(dp(9), dp(5), dp(9), dp(5));
+        lowerPanel.setPadding(dp(8), dp(4), dp(8), dp(4));
         lowerPanel.setBackgroundColor(Color.argb(242, 5, 17, 29));
 
         nextInstruction = new TextView(this);
         nextInstruction.setText("AGUARDANDO DESTINO  •  Pesquise ou marque um ponto no mapa.");
         nextInstruction.setTextColor(Color.rgb(255, 218, 130));
-        nextInstruction.setTextSize(12);
+        nextInstruction.setTextSize(10);
         nextInstruction.setTypeface(null, 1);
-        nextInstruction.setPadding(dp(6), dp(4), dp(6), dp(4));
+        nextInstruction.setPadding(dp(6), dp(3), dp(6), dp(3));
         nextInstruction.setBackgroundColor(Color.rgb(18, 38, 54));
         lowerPanel.addView(nextInstruction, new LinearLayout.LayoutParams(-1, -2));
 
         routeSummary = new TextView(this);
         routeSummary.setText("ROTA  •  aguardando planejamento");
         routeSummary.setTextColor(Color.WHITE);
-        routeSummary.setTextSize(10);
+        routeSummary.setTextSize(9);
         routeSummary.setPadding(dp(2), dp(3), dp(2), dp(2));
         lowerPanel.addView(routeSummary, new LinearLayout.LayoutParams(-1, -2));
 
@@ -225,7 +225,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         alternativesRow = new LinearLayout(this);
         alternativesRow.setOrientation(LinearLayout.HORIZONTAL);
         alternativesScroll.addView(alternativesRow);
-        lowerPanel.addView(alternativesScroll, new LinearLayout.LayoutParams(-1, dp(36)));
+        lowerPanel.addView(alternativesScroll, new LinearLayout.LayoutParams(-1, dp(28)));
 
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
@@ -235,13 +235,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         startNavigationButton.setTextSize(9);
         startNavigationButton.setEnabled(false);
         startNavigationButton.setOnClickListener(v -> startNavigation());
-        actions.addView(startNavigationButton, new LinearLayout.LayoutParams(0, dp(38), 1.1f));
+        actions.addView(startNavigationButton, new LinearLayout.LayoutParams(0, dp(34), 1.1f));
 
         Button speak = new Button(this);
         speak.setText("VOZ");
         speak.setTextSize(9);
         speak.setOnClickListener(v -> speakCurrentInstruction());
-        actions.addView(speak, new LinearLayout.LayoutParams(0, dp(38), 0.8f));
+        actions.addView(speak, new LinearLayout.LayoutParams(0, dp(34), 0.8f));
 
         Button center = new Button(this);
         center.setText("CENTRALIZAR");
@@ -257,12 +257,12 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         statusValue.setText("MAPA ONLINE  •  GPS AGUARDANDO");
         statusValue.setTextColor(Color.rgb(126, 211, 232));
         statusValue.setTextSize(8);
-        footer.addView(statusValue, new LinearLayout.LayoutParams(0, dp(18), 1f));
+        footer.addView(statusValue, new LinearLayout.LayoutParams(0, dp(15), 1f));
         weatherValue = new TextView(this);
         weatherValue.setText("CLIMA: —");
         weatherValue.setTextColor(Color.rgb(180, 205, 221));
         weatherValue.setTextSize(8);
-        footer.addView(weatherValue, new LinearLayout.LayoutParams(0, dp(18), 1f));
+        footer.addView(weatherValue, new LinearLayout.LayoutParams(0, dp(15), 1f));
         lowerPanel.addView(footer);
 
         FrameLayout.LayoutParams lowerParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
@@ -308,10 +308,11 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
-        card.setPadding(dp(2), dp(7), dp(2), dp(7));
+        card.setPadding(dp(2), dp(5), dp(2), dp(5));
+        card.setBackgroundColor(Color.argb(238, 12, 31, 48));
         TextView name = new TextView(this);
         name.setText(label);
-        name.setTextColor(Color.rgb(119, 177, 201));
+        name.setTextColor(Color.rgb(105, 205, 226));
         name.setTextSize(8);
         name.setTypeface(null, 1);
         name.setGravity(Gravity.CENTER);
@@ -319,7 +320,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         TextView reading = new TextView(this);
         reading.setText(value);
         reading.setTextColor(Color.WHITE);
-        reading.setTextSize(15);
+        reading.setTextSize(14);
         reading.setTypeface(null, 1);
         reading.setGravity(Gravity.CENTER);
         card.addView(reading, new LinearLayout.LayoutParams(-1, dp(25)));
@@ -331,7 +332,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         TextView units = new TextView(this);
         units.setText(unit);
         units.setTextColor(Color.rgb(145, 174, 191));
-        units.setTextSize(8);
+        units.setTextSize(7);
         units.setGravity(Gravity.CENTER);
         card.addView(units, new LinearLayout.LayoutParams(-1, dp(15)));
         return card;
