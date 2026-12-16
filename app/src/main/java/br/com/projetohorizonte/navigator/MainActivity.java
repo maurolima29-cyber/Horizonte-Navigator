@@ -81,6 +81,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private LinearLayout cockpitLeftRail, cockpitRightRail;
     private Button startNavigationButton;
     private boolean cockpitVisible;
+    private TextView altitudeValue;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -189,6 +190,10 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         rightDivider.setBackgroundColor(Color.rgb(39, 103, 128));
         cockpitRightRail.addView(rightDivider, new LinearLayout.LayoutParams(-1, dp(1)));
         cockpitRightRail.addView(sideInstrument("GNSS", "— / —", "satélites"));
+        View altitudeDivider = new View(this);
+        altitudeDivider.setBackgroundColor(Color.rgb(39, 103, 128));
+        cockpitRightRail.addView(altitudeDivider, new LinearLayout.LayoutParams(-1, dp(1)));
+        cockpitRightRail.addView(sideInstrument("ALTITUDE", "—", "metros"));
         FrameLayout.LayoutParams rightParams = new FrameLayout.LayoutParams(dp(68), -2,
                 Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         rightParams.setMargins(0, dp(8), dp(5), dp(8));
@@ -322,6 +327,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         else if ("HEADING".equals(label)) headingValue = reading;
         else if ("GPS FIX".equals(label)) gpsValue = reading;
         else if ("GNSS".equals(label)) satellitesValue = reading;
+        else if ("ALTITUDE".equals(label)) altitudeValue = reading;
         TextView units = new TextView(this);
         units.setText(unit);
         units.setTextColor(Color.rgb(145, 174, 191));
@@ -528,6 +534,8 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
                 ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h");
         if (gpsValue != null) gpsValue.setText(location.hasAccuracy()
                 ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "ATIVO");
+        if (altitudeValue != null) altitudeValue.setText(location.hasAltitude()
+                ? String.format(Locale.getDefault(), "%.0f m", location.getAltitude()) : "N/D");
         if (mapReady && map != null && map.getCameraPosition().zoom < 13.0) centerOnUser();
     }
 
