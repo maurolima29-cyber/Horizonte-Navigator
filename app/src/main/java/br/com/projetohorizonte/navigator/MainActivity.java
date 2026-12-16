@@ -150,6 +150,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         boolean cockpitVisible = getPreferences(MODE_PRIVATE).getBoolean("cockpit_instruments_visible", true);
         // Trilho esquerdo: velocidade e rumo, como instrumentos independentes do mapa.
         LinearLayout leftRail = new LinearLayout(this);
+        leftRail.setTag("cockpit_left_rail");
         leftRail.setOrientation(LinearLayout.VERTICAL);
         leftRail.setPadding(dp(5), dp(6), dp(5), dp(6));
         leftRail.setBackgroundColor(Color.argb(222, 5, 18, 31));
@@ -164,6 +165,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
 
         // Trilho direito: precisão GNSS e constelações recebidas pelo aparelho.
         LinearLayout rightRail = new LinearLayout(this);
+        rightRail.setTag("cockpit_right_rail");
         rightRail.setOrientation(LinearLayout.VERTICAL);
         rightRail.setPadding(dp(5), dp(6), dp(5), dp(6));
         rightRail.setBackgroundColor(Color.argb(222, 5, 18, 31));
