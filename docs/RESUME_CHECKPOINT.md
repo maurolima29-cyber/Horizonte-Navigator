@@ -54,3 +54,12 @@ Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENT
 3. Se passar, verificar artefato, assinatura/metadados e ausência de Accessibility Service.
 4. Entregar o APK corrigido e pedir novo teste físico do mesmo destino ou de outro endereço conhecido.
 5. Só declarar a integração concluída quando o HUD mostrar distância/azimute calculados a partir de coordenadas de destino confirmadas.
+
+
+## Build da correção Geocoder — 17/12/2026
+- Workflow run 50105817651: concluído com sucesso. Job build e etapas “Verify APK signature, package metadata, and no Accessibility service” e upload do artefato passaram.
+- Commit de código HUD: 8eccae7e92e00f1c21638cd46b2eeb5aa6fb62cf; HostActivity: 1c02420df6e978c6b736361ca5c1d62227d4937c.
+- Artefato: 17141401924 (HorizonteNavigator-development-validation), extraído e APK colocado em /mnt/data/Horizonte-Navigator-0.4.10-dev-MapsShare-Geocoder.apk.
+- SHA-256 do APK entregue: 7880f8fe88b1109eacf1b2c8e4a4797427b3b24c0737d7661212df759f6c49d1.
+- Metadados do projeto: applicationId br.com.projetohorizonte.navigator.test9, versionCode 16, versionName 0.4.9-dev, minSdk 23, targetSdk 30. APK debug/teste.
+- O CI confirmou assinatura/metadata e ausência de Accessibility Service. O teste real anterior confirmou HUD e GPS, mas o novo fallback Geocoder ainda precisa ser validado no aparelho; não declarar integração concluída antes dessa confirmação.
