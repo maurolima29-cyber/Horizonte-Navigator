@@ -18,6 +18,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 /**
  * Tela principal do Horizonte: centro de comando periférico.
@@ -72,6 +74,63 @@ public class HostActivity extends Activity {
                 ? "DESTINO RECEBIDO  •  coordenadas não identificadas; confira o local compartilhado."
                 : "DESTINO RECEBIDO  •  coordenadas reconhecidas; ative o HUD para ver distância e direção.");
         Toast.makeText(this, "Destino recebido pelo Horizonte.", Toast.LENGTH_LONG).show();
+        if (coordinates == null) resolveShortMapLinkAsync(shared);
+    }
+
+    private void resolveShortMapLinkAsync(String shared) {
+        Matcher linkMatcher = Pattern.compile("https?://\\\\S+").matcher(shared);
+        if (!linkMatcher.find()) return;
+        String link = linkMatcher.group().replaceAll("[),.;]+$", "");
+        Uri parsed = Uri.parse(link);
+        String host = parsed.getHost();
+        if (host == null || !(host.equalsIgnoreCase("maps.app.goo.gl")
+                || host.equalsIgnoreCase("goo.gl"))) return;
+
+        if (status != null) status.setText("LINK DO MAPS RECEBIDO  •  tentando identificar o destino...");
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            String resolved = null;
+            try {
+                connection = (HttpURLConnection) new URL(link).openConnection();
+                connection.setInstanceFollowRedirects(true);
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(8000);
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                int response = connection.getResponseCode();
+                if (response >= 200 && response < 400) resolved = connection.getURL().toString();
+            } catch (Exception ignored) {
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+
+            if (resolved == null || resolved.equals(link)) {
+                runOnUiThread(() -> {
+                    if (status != null) status.setText("LINK RECEBIDO  •  não foi possível resolver automaticamente; confira o destino no Maps.");
+                });
+                return;
+            }
+
+            double[] resolvedCoordinates = extractCoordinates(resolved);
+            String resolvedLabel = extractPlaceLabel(resolved);
+            android.content.SharedPreferences.Editor edit =
+                    getSharedPreferences("horizonte_context", MODE_PRIVATE).edit();
+            edit.putString("destination_resolved_url", resolved);
+            if (!resolvedLabel.isEmpty()) edit.putString("destination_label", resolvedLabel);
+            if (resolvedCoordinates != null) {
+                edit.putBoolean("destination_has_coordinates", true);
+                edit.putString("destination_latitude", Double.toString(resolvedCoordinates[0]));
+                edit.putString("destination_longitude", Double.toString(resolvedCoordinates[1]));
+            }
+            edit.apply();
+
+            final boolean hasCoordinates = resolvedCoordinates != null;
+            runOnUiThread(() -> {
+                if (status != null) status.setText(hasCoordinates
+                        ? "DESTINO IDENTIFICADO  •  coordenadas recebidas; confira distância e azimute no HUD."
+                        : "LINK EXPANDIDO  •  local recebido, mas sem coordenadas para calcular distância.");
+            });
+        }).start();
     }
 
     private String extractPlaceLabel(String value) {
