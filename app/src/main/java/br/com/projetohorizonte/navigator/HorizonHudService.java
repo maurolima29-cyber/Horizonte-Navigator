@@ -43,7 +43,8 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private boolean compactMode;
     private LocationManager locationManager;
     private SensorManager sensorManager;
-    private boolean locationStarted;\n    private GnssStatus.Callback gnssStatusCallback;
+    private boolean locationStarted;
+    private GnssStatus.Callback gnssStatusCallback;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -129,7 +130,8 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         detailsContainer.setOrientation(LinearLayout.VERTICAL);
         speedText = instrument(detailsContainer, "VELOCIDADE", "-- km/h");
         headingText = instrument(detailsContainer, "RUMO", "---°");
-        gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");\n        gnssText = instrument(detailsContainer, "GNSS", "Satélites aguardando");
+        gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");
+        gnssText = instrument(detailsContainer, "GNSS", "Satélites aguardando");
         positionText = instrument(detailsContainer, "POSIÇÃO", "Aguardando coordenadas");
         altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
         destinationText = instrument(detailsContainer, "DESTINO", "Nenhum local compartilhado");
