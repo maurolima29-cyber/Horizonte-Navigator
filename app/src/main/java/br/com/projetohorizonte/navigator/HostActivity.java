@@ -52,7 +52,7 @@ public class HostActivity extends Activity {
         double[] coordinates = extractCoordinates(shared);
         String label = shared.replaceAll("https?://\\S+", " ").replaceAll("\\s+", " ").trim();
         if (label.isEmpty()) label = extractPlaceLabel(shared);
-        if (label.isEmpty()) label = coordinates == null ? "Local compartilhado pelo Google Maps" : "Local compartilhado pelo Google Maps";
+        if (label.isEmpty()) label = "Local compartilhado pelo Google Maps";
         if (label.length() > 100) label = label.substring(0, 97) + "...";
 
         android.content.SharedPreferences prefs = getSharedPreferences("horizonte_context", MODE_PRIVATE);
