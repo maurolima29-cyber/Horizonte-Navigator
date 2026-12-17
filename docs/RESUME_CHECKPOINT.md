@@ -31,14 +31,15 @@ Implementado no código:
 - Com coordenadas e GPS, calcula distância geodésica aproximada e azimute inicial usando recursos Android locais.
 - Se o conteúdo for um link curto sem coordenadas interpretáveis, informa indisponibilidade; não inventa distância nem destino.
 
-Último commit de código: `7966bbbe3ac3a8f12f64b92f269531fce0efb6fe`
+Últimos commits de código: `a04cca5fb6d666bc69f6dfc998fff86293dfd34e` (correção do parser), `c6d513f095fc6ffd6a639aaa309459d331ba8292` (nome do local), `6e11cfbfc3b653025272c0737a8ee8e0b3ab04fe` (rótulo de distância direta) e `35efcfd4ab3079885f08b8c84cd7c00201188201` (fallback).
 Diário: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`
-Workflow para código: run `50093809568` (nº 113).
-Último estado observado: em andamento, na preparação do Android SDK. Compilação e artefato desta integração ainda não confirmados.
-Commit de documentação: `bb4a4587d6133173ddee5ab5949baac8e3f5b1a3`.
+Workflow 113 (commit anterior à correção do parser) passou, mas seu APK não é a versão candidata final.
+Workflow mais recente conhecido: run `50094765714` (nº 119), commit `35efcfd4ab3079885f08b8c84cd7c00201188201`; aguardando conclusão de build e verificações.
+Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve teste físico no Android 11.
+Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`.
 
 ## Próxima ação obrigatória
-1. Conferir o resultado do workflow 113 (ou workflow posterior do HEAD atual).
+1. Conferir o resultado do workflow do HEAD atual (run 119 ou posterior).
 2. Se falhar, ler logs, corrigir, compilar novamente e repetir.
 3. Se passar, verificar artefato, assinatura/metadados e ausência de Accessibility Service.
 4. Solicitar teste físico no Android 11:
