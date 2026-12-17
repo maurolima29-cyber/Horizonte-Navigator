@@ -136,3 +136,16 @@ Validação ainda necessária:
 - Limite funcional: 14,6 km é distância em linha reta, não distância/tempo por ruas. O azimute 153° é direção geográfica direta ao destino, não instrução de navegação viária.
 - Observação separada: altitude mostrada nesta captura foi -10 m; deve ser investigada em etapa de calibração/qualidade GNSS, sem invalidar o teste de compartilhamento.
 - A integração Maps Share (recebimento do destino, coordenadas, distância direta e azimute) está validada no aparelho. Navegação viária curva a curva e cálculo de rota não foram comprovados por esta captura.
+
+
+## Marco validado — Maps Share (17/12/2026)
+- Teste físico com APK 0.4.11-dev aprovado: destino do Google Maps foi interpretado; HUD calculou 14,6 km em linha reta e azimute 153° com GPS ativo. Posição reportada -22.86337, -43.26768 e precisão horizontal aproximada ±7 m.
+- Não confundir distância direta com rota viária ou ETA. O teste não comprova navegação curva a curva.
+- Captura indicou altitude -10 m; valor isolado não foi tratado como erro confirmado, mas motivou melhoria de transparência da precisão vertical.
+
+## Próxima frente de desenvolvimento — Qualidade GNSS no HUD
+- Código adicionado em HorizonHudService: contagem de satélites GNSS visíveis e usados no fix (Android API 24+); callback é removido no encerramento do serviço.
+- Altitude agora deve apresentar precisão vertical quando Android 8+ fornecer Location.hasVerticalAccuracy(); quando não fornecer, identifica explicitamente “precisão vertical n/d”, em vez de sugerir precisão inexistente.
+- Commit de código: 676206fecd4083eae0dab0f50708abdfac980f7f.
+- Status: código enviado; compilação CI ainda precisa ser localizada/confirmada. Depois, testar no aparelho se a contagem GNSS aparece e se a altitude informa corretamente a disponibilidade da precisão vertical.
+- Próximas fases após esse marco: melhorar painel cockpit e ergonomia do HUD; então integrar dados públicos de trânsito/alertas e mapa de riscos com fonte, data/hora e distinção entre histórico e evento atual. Não declarar dados em tempo real sem feed técnico validado.
