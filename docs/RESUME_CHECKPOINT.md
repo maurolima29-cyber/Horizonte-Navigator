@@ -31,15 +31,15 @@ Implementado no código:
 - Com coordenadas e GPS, calcula distância geodésica aproximada e azimute inicial usando recursos Android locais.
 - Se o conteúdo for um link curto sem coordenadas interpretáveis, informa indisponibilidade; não inventa distância nem destino.
 
-Último commit de código: `307a6b541994abb546f348ec8daa7adf7011f38d` (exibe link curto compartilhado quando não há nome ou coordenadas).
+Últimos commits de código: `307a6b541994abb546f348ec8daa7adf7011f38d` (exibe link curto) e `b1e19e00bc7b8a3f4a9ae8d05d896fd30997a075` (tentativa de resolver redirecionamentos de links curtos).
 Diário: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`
 Workflow 113 (commit anterior à correção do parser) passou, mas seu APK não é a versão candidata final.
-Workflow 123 concluído com sucesso para o código `307a6b541994abb546f348ec8daa7adf7011f38d`: build Gradle aprovado, assinatura APK v1/v2 verificada, metadados lidos (package `br.com.projetohorizonte.navigator.test9`, versionName `0.4.9-dev`, minSdk 23, targetSdk 30), APK íntegro e verificações do workflow aprovadas. Artefato `HorizonteNavigator-development-validation`, ID `17134648519`, 18.725.280 bytes, não expirado; URL `https://github.com/maurolima29-cyber/Horizonte-Navigator/actions/runs/50095294570/artifacts/17134648519`.
-Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve instalação nem teste físico no Android 11. O APK final candidato foi extraído e disponibilizado para teste; SHA-256: `fac629fec8a713d09b27c676a05572872af4b27a03e6390ff99aaee9627fc5a4`.
+Workflow 127 concluído com sucesso para o código `b1e19e00bc7b8a3f4a9ae8d05d896fd30997a075`: build Gradle aprovado, assinatura APK v1/v2 verificada, metadados lidos (package `br.com.projetohorizonte.navigator.test9`, versionName `0.4.9-dev`, minSdk 23, targetSdk 30), APK íntegro e verificações do workflow aprovadas. Artefato `HorizonteNavigator-development-validation`, ID `17135569175`, 18.724.995 bytes, não expirado; URL `https://github.com/maurolima29-cyber/Horizonte-Navigator/actions/runs/50095688940/artifacts/17135569175`.
+Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve instalação nem teste físico no Android 11. O APK candidato mais recente foi extraído e disponibilizado para teste; SHA-256: `4e1ee8924167a1b827cb70b97ffabbe089ddfbb6a255c68f8ffef9bc4aeec2a5`.
 Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`.
 
 ## Próxima ação obrigatória
-1. A compilação/validação automatizada do código atual já passou no run 123. O que falta para fechar esta integração é o teste físico no Android 11 com o APK gerado.
+1. A compilação/validação automatizada do código atual já passou no run 127. O que falta para fechar esta integração é o teste físico no Android 11 com o APK gerado.
 2. Se falhar, ler logs, corrigir, compilar novamente e repetir.
 3. Se passar, verificar artefato, assinatura/metadados e ausência de Accessibility Service.
 4. Solicitar teste físico no Android 11:
