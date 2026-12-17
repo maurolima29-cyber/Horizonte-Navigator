@@ -78,7 +78,7 @@ public class HostActivity extends Activity {
     }
 
     private void resolveShortMapLinkAsync(String shared) {
-        Matcher linkMatcher = Pattern.compile("https?://\\\\S+").matcher(shared);
+        Matcher linkMatcher = Pattern.compile("https?://\\S+").matcher(shared);
         if (!linkMatcher.find()) return;
         String link = linkMatcher.group().replaceAll("[),.;]+$", "");
         Uri parsed = Uri.parse(link);
