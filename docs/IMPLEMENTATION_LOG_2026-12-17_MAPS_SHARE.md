@@ -77,3 +77,16 @@ Testes locais de padrão (validação lógica independente do Android):
 - Texto aleatório sem coordenadas: corretamente não gera coordenadas.
 
 Limitação importante: estes testes de padrão não substituem execução do app Android. O APK da execução 113 (commit anterior à correção) passou CI, mas não deve ser usado como versão final da integração. A versão candidata válida deve ser gerada pelo workflow do HEAD mais recente (commit `35efcfd4ab3079885f08b8c84cd7c00201188201` ou posterior), com assinatura e metadados novamente verificados.
+
+
+## Ajuste final da versão candidata (17/12/2026)
+
+- Se o texto compartilhado for apenas um link curto sem nome de lugar e sem coordenadas, o HUD agora exibe o próprio link (truncado visualmente quando necessário), em vez de substituir por um rótulo genérico. O link integral continua preservado em `destination_raw`.
+- Commit: `307a6b541994abb546f348ec8daa7adf7011f38d`.
+- Workflow 123: `50095294570`, concluído com sucesso.
+- Artefato: `HorizonteNavigator-development-validation`, ID `17134648519`, 18.725.280 bytes.
+- Package: `br.com.projetohorizonte.navigator.test9`; versionName `0.4.9-dev`; minSdk 23; targetSdk 30.
+- Assinatura debug v1/v2 verificada; validações do workflow concluídas; arquivo APK íntegro.
+- SHA-256 do APK extraído: `fac629fec8a713d09b27c676a05572872af4b27a03e6390ff99aaee9627fc5a4`.
+- Testes de padrão executados em Java local: três formatos com coordenadas reconhecidos e dois casos sem coordenadas corretamente rejeitados.
+- **Pendente para encerrar:** instalação e teste físico pelo usuário no Android 11. Sem isso, a integração não deve ser declarada validada em aparelho.
