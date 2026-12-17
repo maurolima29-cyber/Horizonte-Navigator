@@ -1,0 +1,60 @@
+# Horizonte — integração de compartilhamento Google Maps → Horizonte
+
+Data: 17/12/2026
+Branch isolada: `development/maps-share-horizonte-context`
+Base: `prototype/google-maps-host-phase-b` após o checkpoint atualizado.
+Último commit de código: `7966bbbe3ac3a8f12f64b92f269531fce0efb6fe`
+
+## Objetivo
+
+Criar um canal explícito de entrada de um local/destino compartilhado pelo Google Maps para o Horizonte, sem ler a interface interna do Maps, sem Accessibility Service e sem APIs pagas.
+
+## Implementado no código
+
+1. Manifesto: HostActivity aceita Android `ACTION_SEND` com MIME `text/plain`, tornando Horizonte um destino no menu Compartilhar do Android.
+2. HostActivity: recebe `Intent.EXTRA_TEXT`, guarda o conteúdo compartilhado localmente e tenta identificar coordenadas em formatos presentes em URLs/textos de mapas:
+   - `@latitude,longitude`
+   - `!3dlatitude!4dlongitude`
+   - par decimal latitude,longitude.
+3. O nome/texto associado ao local é preservado. Coordenadas só são aceitas após validação dos intervalos de latitude e longitude.
+4. HorizonHudService: adiciona campos DESTINO e DISTÂNCIA / DIREÇÃO.
+5. Quando existem coordenadas e fix GPS atual, o painel calcula distância geodésica aproximada e azimute inicial usando `Location.distanceBetween`.
+6. Se não houver coordenadas interpretáveis ou GPS, o HUD informa indisponibilidade em vez de inventar distância.
+7. Preferências locais preservam o último destino compartilhado para que o HUD possa exibi-lo ao ser ativado.
+
+## Fontes técnicas consultadas
+
+- Android Developers — recepção de dados por ACTION_SEND e filtros de Intent: https://developer.android.com/training/basics/intents/filters
+- Android Developers — Intent.ACTION_SEND: https://developer.android.com/reference/android/content/Intent
+- Google Maps URLs — estrutura documentada para pesquisa e direções: https://developers.google.com/maps/documentation/urls/get-started
+- Google Maps Help — compartilhamento de locais/listas e direções no Android: https://support.google.com/maps/answer/9948049
+
+## Limites conhecidos
+
+- Esta é uma integração por compartilhamento explícito, não leitura automática da rota ativa.
+- Links curtos (por exemplo, redirecionadores) podem não conter coordenadas no texto recebido. Nesses casos o Horizonte preserva o texto/link, mas não calcula distância/direção.
+- O azimute exibido é a direção geográfica aproximada do ponto compartilhado, não uma manobra de rota nem instrução de condução.
+- O Google Maps continua sendo responsável por navegação, ETA, trânsito e instruções.
+- Nenhuma API paga, chave ou assinatura foi adicionada.
+
+## Verificação e testes
+
+- Código registrado na branch isolada.
+- Workflow Android do commit `7966bbbe3ac3a8f12f64b92f269531fce0efb6fe`: run `50093809568`, nº 113.
+- Estado na última consulta: em andamento, ainda na preparação do Android SDK. Build/artefato ainda não confirmados.
+- Teste físico ainda pendente no Android 11.
+
+### Teste físico de aceitação
+
+1. Instalar APK gerado pelo workflow aprovado.
+2. Abrir Google Maps, selecionar um local e usar Compartilhar.
+3. Escolher Horizonte na lista de aplicativos.
+4. Confirmar que o Horizonte abre e informa que recebeu o destino.
+5. Ativar o HUD (ou, se já ativo, aguardar atualização de GPS).
+6. Confirmar nome/texto do destino e, quando coordenadas estiverem presentes, distância e direção.
+7. Repetir com um link curto sem coordenadas; o app deve informar indisponibilidade sem inventar dados.
+8. Confirmar que recolher/expandir, arrastar e fechar continuam funcionando e que o Google Maps não perde seus controles.
+
+## Próxima ação
+
+Aguardar o workflow 113; corrigir qualquer erro de compilação, gerar novo APK e repetir CI. Só depois solicitar teste físico no Android 11. Não declarar a integração concluída antes desse teste.
