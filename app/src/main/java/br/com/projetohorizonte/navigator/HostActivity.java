@@ -51,7 +51,8 @@ public class HostActivity extends Activity {
         shared = shared.trim();
         double[] coordinates = extractCoordinates(shared);
         String label = shared.replaceAll("https?://\\S+", " ").replaceAll("\\s+", " ").trim();
-        if (label.isEmpty()) label = coordinates == null ? shared : "Local compartilhado pelo Google Maps";
+        if (label.isEmpty()) label = extractPlaceLabel(shared);
+        if (label.isEmpty()) label = coordinates == null ? "Local compartilhado pelo Google Maps" : "Local compartilhado pelo Google Maps";
         if (label.length() > 100) label = label.substring(0, 97) + "...";
 
         android.content.SharedPreferences prefs = getSharedPreferences("horizonte_context", MODE_PRIVATE);
@@ -71,6 +72,13 @@ public class HostActivity extends Activity {
                 ? "DESTINO RECEBIDO  •  coordenadas não identificadas; confira o local compartilhado."
                 : "DESTINO RECEBIDO  •  coordenadas reconhecidas; ative o HUD para ver distância e direção.");
         Toast.makeText(this, "Destino recebido pelo Horizonte.", Toast.LENGTH_LONG).show();
+    }
+
+    private String extractPlaceLabel(String value) {
+        Matcher matcher = Pattern.compile("/place/([^/?]+)").matcher(value);
+        if (!matcher.find()) return "";
+        String decoded = Uri.decode(matcher.group(1)).replace('+', ' ').trim();
+        return decoded.length() > 100 ? decoded.substring(0, 97) + "..." : decoded;
     }
 
     private double[] extractCoordinates(String value) {
