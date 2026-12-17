@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.location.Address;
+import android.location.Geocoder;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -74,61 +76,89 @@ public class HostActivity extends Activity {
                 ? "DESTINO RECEBIDO  •  coordenadas não identificadas; confira o local compartilhado."
                 : "DESTINO RECEBIDO  •  coordenadas reconhecidas; ative o HUD para ver distância e direção.");
         Toast.makeText(this, "Destino recebido pelo Horizonte.", Toast.LENGTH_LONG).show();
-        if (coordinates == null) resolveShortMapLinkAsync(shared);
+        if (coordinates == null) resolveShortMapLinkAsync(shared, label);
     }
 
-    private void resolveShortMapLinkAsync(String shared) {
-        Matcher linkMatcher = Pattern.compile("https?://\\S+").matcher(shared);
-        if (!linkMatcher.find()) return;
-        String link = linkMatcher.group().replaceAll("[),.;]+$", "");
-        Uri parsed = Uri.parse(link);
-        String host = parsed.getHost();
-        if (host == null || !(host.equalsIgnoreCase("maps.app.goo.gl")
-                || host.equalsIgnoreCase("goo.gl"))) return;
+    private void resolveShortMapLinkAsync(String shared, String originalLabel) {
+        Matcher linkMatcher = Pattern.compile("https?://\\\\S+").matcher(shared);
+        String link = null;
+        if (linkMatcher.find()) {
+            String candidate = linkMatcher.group().replaceAll("[),.;]+$", "");
+            Uri parsed = Uri.parse(candidate);
+            String host = parsed.getHost();
+            if (host != null && (host.equalsIgnoreCase("maps.app.goo.gl")
+                    || host.equalsIgnoreCase("goo.gl"))) link = candidate;
+        }
 
-        if (status != null) status.setText("LINK DO MAPS RECEBIDO  •  tentando identificar o destino...");
+        if (status != null) status.setText("DESTINO RECEBIDO  •  identificando as coordenadas do endereço...");
+        final String shortLink = link;
         new Thread(() -> {
-            HttpURLConnection connection = null;
             String resolved = null;
-            try {
-                connection = (HttpURLConnection) new URL(link).openConnection();
-                connection.setInstanceFollowRedirects(true);
-                connection.setConnectTimeout(8000);
-                connection.setReadTimeout(8000);
-                connection.setRequestMethod("GET");
-                connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
-                int response = connection.getResponseCode();
-                if (response >= 200 && response < 400) resolved = connection.getURL().toString();
-            } catch (Exception ignored) {
-            } finally {
-                if (connection != null) connection.disconnect();
+            if (shortLink != null) {
+                HttpURLConnection connection = null;
+                try {
+                    connection = (HttpURLConnection) new URL(shortLink).openConnection();
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setConnectTimeout(8000);
+                    connection.setReadTimeout(8000);
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36");
+                    int response = connection.getResponseCode();
+                    if (response >= 200 && response < 400) resolved = connection.getURL().toString();
+                } catch (Exception ignored) {
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
             }
 
-            if (resolved == null || resolved.equals(link)) {
-                runOnUiThread(() -> {
-                    if (status != null) status.setText("LINK RECEBIDO  •  não foi possível resolver automaticamente; confira o destino no Maps.");
-                });
-                return;
+            double[] resolvedCoordinates = resolved == null ? null : extractCoordinates(resolved);
+            String resolvedLabel = resolved == null ? "" : extractPlaceLabel(resolved);
+            String query = originalLabel;
+            if (resolved != null && !resolved.isEmpty()) {
+                android.content.SharedPreferences.Editor linkEdit =
+                        getSharedPreferences("horizonte_context", MODE_PRIVATE).edit();
+                linkEdit.putString("destination_resolved_url", resolved);
+                if (!resolvedLabel.isEmpty()) {
+                    linkEdit.putString("destination_label", resolvedLabel);
+                    query = resolvedLabel;
+                }
+                linkEdit.apply();
             }
 
-            double[] resolvedCoordinates = extractCoordinates(resolved);
-            String resolvedLabel = extractPlaceLabel(resolved);
-            android.content.SharedPreferences.Editor edit =
-                    getSharedPreferences("horizonte_context", MODE_PRIVATE).edit();
-            edit.putString("destination_resolved_url", resolved);
-            if (!resolvedLabel.isEmpty()) edit.putString("destination_label", resolvedLabel);
-            if (resolvedCoordinates != null) {
-                edit.putBoolean("destination_has_coordinates", true);
-                edit.putString("destination_latitude", Double.toString(resolvedCoordinates[0]));
-                edit.putString("destination_longitude", Double.toString(resolvedCoordinates[1]));
+            // Fallback gratuito do Android: tenta converter o endereço compartilhado em coordenadas.
+            // Geocoder depende do serviço de localização/rede disponível no aparelho.
+            if (resolvedCoordinates == null && query != null && !query.trim().isEmpty()
+                    && !query.matches("(?i)^https?://.*")) {
+                try {
+                    Geocoder geocoder = new Geocoder(this, java.util.Locale.getDefault());
+                    java.util.List<Address> matches = geocoder.getFromLocationName(query, 1);
+                    if (matches != null && !matches.isEmpty()) {
+                        Address address = matches.get(0);
+                        if (address.hasLatitude() && address.hasLongitude()) {
+                            double lat = address.getLatitude();
+                            double lon = address.getLongitude();
+                            if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
+                                resolvedCoordinates = new double[]{lat, lon};
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
             }
-            edit.apply();
 
-            final boolean hasCoordinates = resolvedCoordinates != null;
+            final double[] coordinates = resolvedCoordinates;
+            if (coordinates != null) {
+                android.content.SharedPreferences.Editor coordinateEdit =
+                        getSharedPreferences("horizonte_context", MODE_PRIVATE).edit();
+                coordinateEdit.putBoolean("destination_has_coordinates", true);
+                coordinateEdit.putString("destination_latitude", Double.toString(coordinates[0]));
+                coordinateEdit.putString("destination_longitude", Double.toString(coordinates[1]));
+                coordinateEdit.apply();
+            }
+            final boolean hasCoordinates = coordinates != null;
             runOnUiThread(() -> {
                 if (status != null) status.setText(hasCoordinates
-                        ? "DESTINO IDENTIFICADO  •  coordenadas recebidas; confira distância e azimute no HUD."
-                        : "LINK EXPANDIDO  •  local recebido, mas sem coordenadas para calcular distância.");
+                        ? "DESTINO IDENTIFICADO  •  coordenadas obtidas; confira distância e azimute no HUD."
+                        : "DESTINO RECEBIDO  •  endereço reconhecido, mas as coordenadas não foram localizadas.");
             });
         }).start();
     }
