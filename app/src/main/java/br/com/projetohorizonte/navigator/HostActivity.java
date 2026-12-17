@@ -173,7 +173,7 @@ public class HostActivity extends Activity {
         for (String key : new String[]{"q", "query", "destination"}) {
             String candidate = uri.getQueryParameter(key);
             if (candidate != null && !candidate.trim().isEmpty()
-                    && !candidate.matches("-?\\\\d+(?:\\\\.\\\\d+)?,\\\\s*-?\\\\d+(?:\\\\.\\\\d+)?")) {
+                    && !candidate.matches("-?\\d+(?:\\.\\d+)?,\\s*-?\\d+(?:\\.\\d+)?")) {
                 candidate = candidate.trim();
                 return candidate.length() > 100 ? candidate.substring(0, 97) + "..." : candidate;
             }
