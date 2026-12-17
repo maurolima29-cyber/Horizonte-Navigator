@@ -1,6 +1,6 @@
 # HORIZONTE — CHECKPOINT DE RETOMADA
 
-Última atualização: 17/12/2026
+Última atualização: 17/12/2026 — teste físico parcial recebido
 Branch de trabalho atual: `development/maps-share-horizonte-context`
 Base funcional preservada: `prototype/google-maps-host-phase-b`
 
@@ -17,7 +17,7 @@ Base funcional preservada: `prototype/google-maps-host-phase-b`
 - Usuário confirmou no Android 11 que o HUD flutua sobre o Google Maps, pode ser arrastado e fechado.
 - A branch `prototype/google-maps-host-phase-b` contém modo compacto, latitude/longitude e altitude condicional.
 - Workflow 108 passou no CI e gerou artefato `HorizonteNavigator-development-validation`, ID `17135150422` (18.722.994 bytes; não expirado na última consulta).
-- Ainda falta confirmação do usuário de teste físico do APK 108 com modo compacto e instrumentos de posição/altitude.
+- O usuário forneceu captura real do HUD sobre o Google Maps: painel sobreposto, posição, precisão GPS, rumo e altitude aparecem. O teste físico do compartilhamento do destino também foi exercitado, mas a obtenção das coordenadas do destino falhou; integração ainda não concluída.
 - O Google Maps continua sendo o navegador principal; MapLibre permanece como alternativa.
 
 ## Atividade atual — interação Maps → Horizonte
@@ -38,28 +38,19 @@ Workflow 127 concluído com sucesso para o código `b1e19e00bc7b8a3f4a9ae8d05d89
 Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve instalação nem teste físico no Android 11. O APK candidato mais recente foi extraído e disponibilizado para teste; SHA-256: `4e1ee8924167a1b827cb70b97ffabbe089ddfbb6a255c68f8ffef9bc4aeec2a5`.
 Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`.
 
+## Resultado do teste físico — captura do usuário (17/12/2026)
+- Google Maps permaneceu como tela principal e o HUD do Horizonte apareceu sobre o mapa.
+- O painel exibiu velocidade, rumo, precisão GPS (±5 m), posição (-22.86338, -43.26765) e altitude (16 m).
+- O destino compartilhado foi exibido como “R. Alm. Saddock de Sá - Ipanema, Rio de Janeiro - RJ, 22411-040”.
+- Falha observada: o nome/endereço chegou, mas as coordenadas do destino não; distância direta/azimute ficaram indisponíveis.
+- O aviso anterior “sem coordenadas ou GPS” era ambíguo/incorreto neste caso, pois o GPS estava ativo. Corrigido para distinguir “aguardando coordenadas do destino” de “aguardando sinal GPS”.
+- Implementado fallback de geocodificação Android (Geocoder) do endereço compartilhado, sem API paga/chave. A resolução depende da disponibilidade do serviço de geocodificação no aparelho/rede.
+- Novo código: HostActivity commit 1c02420df6e978c6b736361ca5c1d62227d4937c; HUD commit 8eccae7e92e00f1c21638cd46b2eeb5aa6fb62cf.
+- **Pendente:** compilar e validar CI desta correção; depois gerar novo APK e repetir o compartilhamento no Android 11 para verificar se o endereço vira coordenadas e o HUD calcula distância/azimute.
+
 ## Próxima ação obrigatória
-1. A compilação/validação automatizada do código atual já passou no run 127. O que falta para fechar esta integração é o teste físico no Android 11 com o APK gerado.
-2. Se falhar, ler logs, corrigir, compilar novamente e repetir.
+1. Verificar workflow acionado pelos dois commits de correção.
+2. Se build/validação falhar, corrigir e repetir.
 3. Se passar, verificar artefato, assinatura/metadados e ausência de Accessibility Service.
-4. Solicitar teste físico no Android 11:
-   - compartilhar um local do Google Maps com Horizonte;
-   - confirmar recebimento do texto/destino;
-   - verificar distância/direção quando coordenadas estiverem disponíveis;
-   - testar link curto sem coordenadas e confirmar mensagem de indisponibilidade;
-   - testar modo compacto, expandir, arrastar e fechar.
-5. Registrar o resultado informado pelo usuário antes de declarar a integração validada.
-
-## Limites da integração
-- Compartilhamento explícito é a primeira interação real de entrada; não equivale a sincronização automática da rota ativa.
-- Não ler ETA, manobras, trânsito ou estado interno do Maps.
-- Não usar Accessibility Service, captura de tela ou scraping.
-- O azimute é direção geográfica aproximada ao ponto, não instrução de rota.
-- Tudo deve ser gratuito; sem APIs pagas, chaves ou assinaturas obrigatórias.
-
-## Histórico
-- `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`
-- `docs/IMPLEMENTATION_LOG_2026-12-17_PHASE_C.md`
-- `docs/GOOGLE_MAPS_HOST_PHASE_B.md`
-- `docs/GOOGLE_MAPS_HOST_ARCHITECTURE.md`
-- `docs/COR_PUBLIC_INFORMATION_INTEGRATION.md`
+4. Entregar o APK corrigido e pedir novo teste físico do mesmo destino ou de outro endereço conhecido.
+5. Só declarar a integração concluída quando o HUD mostrar distância/azimute calculados a partir de coordenadas de destino confirmadas.
