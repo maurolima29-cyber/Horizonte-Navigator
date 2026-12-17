@@ -119,3 +119,11 @@ Validação ainda necessária:
 - CI/build Android para os commits acima.
 - Teste no Android 11 com novo APK: compartilhar endereço e verificar se coordenadas são obtidas; confirmar distância/azimute.
 - Geocoder é dependente do serviço/rede do dispositivo; o teste local de código não comprova disponibilidade do backend no aparelho.
+
+
+## Segundo teste físico e correção do link curto — 17/12/2026
+- Nova captura do usuário confirma: HUD e GPS continuam operacionais (posição exibida, precisão aproximada ±6 m); o texto recebido foi somente a URL curta maps.app.goo.gl e o destino ficou sem coordenadas.
+- Diagnóstico no código: a expressão regular do extrator de URL estava escapada em excesso no literal Java, fazendo o matcher procurar a sequência literal \\S em vez de caracteres não brancos. Assim, o resolvedor HTTP nem chegava a ser chamado. Este defeito explica a falha observada, apesar do build anterior aprovado.
+- Corrigido em HostActivity: matcher URL usa agora o escape Java correto; extractPlaceLabel também tenta ler q/query/destination da URL expandida. Ajustado escape da expressão que distingue uma query de coordenadas.
+- Commits: fe05db5c2adaad0b2d2185bace3780cc4edfc0f7 e c8775802102720db93a47d272d4d35dea02d5273.
+- **Pendente:** CI/build após esta correção; em seguida novo APK e teste físico para confirmar redirecionamento e cálculo. O build Geocoder anterior não corrigia o matcher que impedia o link curto de ser processado.
