@@ -149,3 +149,10 @@ Validação ainda necessária:
 - Commit de código: 676206fecd4083eae0dab0f50708abdfac980f7f.
 - Status: código enviado; compilação CI ainda precisa ser localizada/confirmada. Depois, testar no aparelho se a contagem GNSS aparece e se a altitude informa corretamente a disponibilidade da precisão vertical.
 - Próximas fases após esse marco: melhorar painel cockpit e ergonomia do HUD; então integrar dados públicos de trânsito/alertas e mapa de riscos com fonte, data/hora e distinção entre histórico e evento atual. Não declarar dados em tempo real sem feed técnico validado.
+
+
+## Correção do build GNSS — 17/12/2026
+- Primeiro build 50124160684 falhou na compilação Java porque duas quebras de linha foram gravadas literalmente como barra-n em HorizonHudService.java (linhas 46 e 132). Não foi falha da API GNSS.
+- Corrigido no commit 5c6343163696a7bd0990d77322b9ede1b70f73bb: substituídos os caracteres literais por quebras de linha reais.
+- Novo build push 50125114696 em execução; ainda não aprovado.
+- Regra de qualidade: não distribuir APK GNSS até CI completar build, assinatura, metadados e inspeção de permissões.
