@@ -35,7 +35,8 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private static final String CHANNEL_ID = "horizonte_hud";
     private WindowManager windowManager;
     private View hudView;
-    private TextView speedText, headingText, gpsText, positionText, altitudeText;
+    private TextView speedText, headingText, gpsText, positionText, altitudeText, destinationText, distanceText;
+    private Location lastLocation;
     private LinearLayout detailsContainer;
     private TextView compactToggle;
     private boolean compactMode;
@@ -55,6 +56,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
             return;
         }
         createHud();
+        refreshDestinationFromPreferences();
         startSensorsAndLocation();
     }
 
@@ -129,6 +131,8 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");
         positionText = instrument(detailsContainer, "POSIÇÃO", "Aguardando coordenadas");
         altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
+        destinationText = instrument(detailsContainer, "DESTINO", "Nenhum local compartilhado");
+        distanceText = instrument(detailsContainer, "DISTÂNCIA / DIREÇÃO", "--");
         panel.addView(detailsContainer);
 
         TextView dragHint = new TextView(this);
@@ -208,6 +212,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     }
 
     @Override public void onLocationChanged(Location location) {
+        lastLocation = location;
         if (speedText != null) speedText.setText("VELOCIDADE  " +
                 (location.hasSpeed() ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h"));
         if (gpsText != null) gpsText.setText("GPS  " +
@@ -216,6 +221,38 @@ public class HorizonHudService extends Service implements LocationListener, Sens
                 "POSIÇÃO  %.5f, %.5f", location.getLatitude(), location.getLongitude()));
         if (altitudeText != null) altitudeText.setText("ALTITUDE  " +
                 (location.hasAltitude() ? String.format(Locale.getDefault(), "%.0f m", location.getAltitude()) : "Indisponível"));
+        refreshDestinationFromPreferences();
+    }
+
+    private void refreshDestinationFromPreferences() {
+        if (destinationText == null || distanceText == null) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("horizonte_context", MODE_PRIVATE);
+        String label = prefs.getString("destination_label", "");
+        boolean hasCoordinates = prefs.getBoolean("destination_has_coordinates", false);
+        if (label == null || label.trim().isEmpty()) {
+            destinationText.setText("DESTINO  Nenhum local compartilhado");
+            distanceText.setText("DISTÂNCIA / DIREÇÃO  --");
+            return;
+        }
+        destinationText.setText("DESTINO  " + label);
+        if (!hasCoordinates || lastLocation == null) {
+            distanceText.setText("DISTÂNCIA / DIREÇÃO  indisponível sem coordenadas ou GPS");
+            return;
+        }
+        try {
+            double targetLat = Double.parseDouble(prefs.getString("destination_latitude", "NaN"));
+            double targetLon = Double.parseDouble(prefs.getString("destination_longitude", "NaN"));
+            float[] result = new float[2];
+            Location.distanceBetween(lastLocation.getLatitude(), lastLocation.getLongitude(),
+                    targetLat, targetLon, result);
+            String distance = result[0] >= 1000f
+                    ? String.format(Locale.getDefault(), "%.1f km", result[0] / 1000f)
+                    : String.format(Locale.getDefault(), "%.0f m", result[0]);
+            String bearing = String.format(Locale.getDefault(), "%03.0f°", (result[1] + 360f) % 360f);
+            distanceText.setText("DISTÂNCIA / DIREÇÃO  " + distance + "  •  " + bearing);
+        } catch (Exception ignored) {
+            distanceText.setText("DISTÂNCIA / DIREÇÃO  coordenadas inválidas");
+        }
     }
 
     @Override public void onSensorChanged(SensorEvent event) {
