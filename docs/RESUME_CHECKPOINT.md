@@ -34,12 +34,12 @@ Implementado no código:
 Últimos commits de código: `a04cca5fb6d666bc69f6dfc998fff86293dfd34e` (correção do parser), `c6d513f095fc6ffd6a639aaa309459d331ba8292` (nome do local), `6e11cfbfc3b653025272c0737a8ee8e0b3ab04fe` (rótulo de distância direta) e `35efcfd4ab3079885f08b8c84cd7c00201188201` (fallback).
 Diário: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`
 Workflow 113 (commit anterior à correção do parser) passou, mas seu APK não é a versão candidata final.
-Workflow mais recente conhecido: run `50094765714` (nº 119), commit `35efcfd4ab3079885f08b8c84cd7c00201188201`; aguardando conclusão de build e verificações.
-Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve teste físico no Android 11.
+Workflow 119 concluído com sucesso para o código `35efcfd4ab3079885f08b8c84cd7c00201188201`: build Gradle aprovado, assinatura APK v1/v2 verificada, metadados lidos (package `br.com.projetohorizonte.navigator.test9`, versionName `0.4.9-dev`, minSdk 23, targetSdk 30), APK ZIP íntegro, verificações de ausência de Accessibility Service/configuração aprovadas. Artefato `HorizonteNavigator-development-validation`, ID `17134624694`, 18.725.268 bytes, não expirado; URL `https://github.com/maurolima29-cyber/Horizonte-Navigator/actions/runs/50094765714/artifacts/17134624694`.
+Testes locais de padrões de coordenadas passaram para URLs completas, padrão `!3d!4d`, par decimal e casos sem coordenadas. Ainda não houve instalação nem teste físico no Android 11. O APK foi extraído e disponibilizado para teste; SHA-256: `8810746b08aa06cb7831c05968eba1d74092b19e0880106dd03014276d01706f`.
 Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENTATION_LOG_2026-12-17_MAPS_SHARE.md`.
 
 ## Próxima ação obrigatória
-1. Conferir o resultado do workflow do HEAD atual (run 119 ou posterior).
+1. A compilação/validação automatizada do código atual já passou no run 119. O que falta para fechar esta integração é o teste físico no Android 11 com o APK gerado.
 2. Se falhar, ler logs, corrigir, compilar novamente e repetir.
 3. Se passar, verificar artefato, assinatura/metadados e ausência de Accessibility Service.
 4. Solicitar teste físico no Android 11:
