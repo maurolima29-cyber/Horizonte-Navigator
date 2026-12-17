@@ -34,3 +34,19 @@ Atender à lacuna de interação identificada após o teste físico do painel so
 ## Próxima etapa técnica
 
 Construir o módulo de contexto geográfico com localização Android e fontes públicas cuja licença, endpoint, frequência de atualização e precisão espacial sejam verificáveis. A primeira versão deve exibir a origem, horário, distância e classe de confiabilidade de cada aviso, mantendo explícita a diferença entre dado ao vivo confirmado, boletim oficial e estatística histórica. Não criar alertas automáticos a partir de fontes sem precisão/localização adequada.
+
+## Protocolo permanente de suspensão e retomada ("sono")
+
+Diretriz de continuidade solicitada pelo usuário em 17/12/2026:
+
+- Ao encerrar uma sessão, tratar a atividade em andamento como suspensa, não como concluída.
+- Registrar o ponto exato de interrupção: objetivo ativo, último passo executado, resultado observado, erros conhecidos, arquivos/commits/versões envolvidos e próxima ação concreta.
+- Ao retomar uma conversa, identificar primeiro o projeto e consultar o registro mais recente e o estado real do repositório/CI antes de responder ou iniciar trabalho novo.
+- Comparar o estado recuperado com o último registro; não presumir que uma compilação, teste ou alteração ainda está no mesmo estado.
+- Retomar a próxima ação executável sem exigir que o usuário repita instruções já preservadas.
+- Repetir execução, verificação, correção e novo teste até concluir o ciclo ou identificar um impedimento externo que dependa de acesso, dispositivo, autorização ou ação do usuário.
+- Distinguir sempre trabalho salvo, compilação concluída, artefato disponível, teste físico realizado e validação final.
+- Atualizar este registro ao final de cada ciclo significativo.
+
+Limite operacional: a retomada só pode ocorrer quando uma nova interação/sessão for iniciada e o histórico e as ferramentas estiverem disponíveis. Não há execução autônoma durante o intervalo nem detecção garantida de retorno/bloqueio pelo assistente. O procedimento exige recuperar o estado ao receber a próxima mensagem; não autoriza afirmar que houve trabalho em segundo plano.
+
