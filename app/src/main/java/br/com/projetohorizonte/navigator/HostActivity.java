@@ -80,7 +80,7 @@ public class HostActivity extends Activity {
     }
 
     private void resolveShortMapLinkAsync(String shared, String originalLabel) {
-        Matcher linkMatcher = Pattern.compile("https?://\\\\S+").matcher(shared);
+        Matcher linkMatcher = Pattern.compile("https?://\\S+").matcher(shared);
         String link = null;
         if (linkMatcher.find()) {
             String candidate = linkMatcher.group().replaceAll("[),.;]+$", "");
@@ -165,9 +165,20 @@ public class HostActivity extends Activity {
 
     private String extractPlaceLabel(String value) {
         Matcher matcher = Pattern.compile("/place/([^/?]+)").matcher(value);
-        if (!matcher.find()) return "";
-        String decoded = Uri.decode(matcher.group(1)).replace('+', ' ').trim();
-        return decoded.length() > 100 ? decoded.substring(0, 97) + "..." : decoded;
+        if (matcher.find()) {
+            String decoded = Uri.decode(matcher.group(1)).replace('+', ' ').trim();
+            return decoded.length() > 100 ? decoded.substring(0, 97) + "..." : decoded;
+        }
+        Uri uri = Uri.parse(value);
+        for (String key : new String[]{"q", "query", "destination"}) {
+            String candidate = uri.getQueryParameter(key);
+            if (candidate != null && !candidate.trim().isEmpty()
+                    && !candidate.matches("-?\\\\d+(?:\\\\.\\\\d+)?,\\\\s*-?\\\\d+(?:\\\\.\\\\d+)?")) {
+                candidate = candidate.trim();
+                return candidate.length() > 100 ? candidate.substring(0, 97) + "..." : candidate;
+            }
+        }
+        return "";
     }
 
     private double[] extractCoordinates(String value) {
