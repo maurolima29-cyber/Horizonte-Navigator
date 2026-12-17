@@ -238,8 +238,18 @@ public class HorizonHudService extends Service implements LocationListener, Sens
                 (location.hasAccuracy() ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "fix ativo"));
         if (positionText != null) positionText.setText(String.format(Locale.US,
                 "POSIÇÃO  %.5f, %.5f", location.getLatitude(), location.getLongitude()));
-        if (altitudeText != null) altitudeText.setText("ALTITUDE  " +
-                (location.hasAltitude() ? String.format(Locale.getDefault(), "%.0f m", location.getAltitude()) : "Indisponível"));
+        if (altitudeText != null) {
+            if (!location.hasAltitude()) {
+                altitudeText.setText("ALTITUDE  indisponível");
+            } else if (Build.VERSION.SDK_INT >= 26 && location.hasVerticalAccuracy()) {
+                altitudeText.setText(String.format(Locale.getDefault(),
+                        "ALTITUDE  %.0f m  •  precisão ±%.0f m",
+                        location.getAltitude(), location.getVerticalAccuracyMeters()));
+            } else {
+                altitudeText.setText(String.format(Locale.getDefault(),
+                        "ALTITUDE  %.0f m  •  precisão vertical n/d", location.getAltitude()));
+            }
+        }
         refreshDestinationFromPreferences();
     }
 
@@ -301,6 +311,9 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     @Override public void onDestroy() {
         if (locationStarted) {
             try { locationManager.removeUpdates(this); } catch (Exception ignored) { }
+        }
+        if (Build.VERSION.SDK_INT >= 24 && gnssStatusCallback != null) {
+            try { locationManager.unregisterGnssStatusCallback(gnssStatusCallback); } catch (Exception ignored) { }
         }
         if (sensorManager != null) sensorManager.unregisterListener(this);
         if (hudView != null && windowManager != null) {
