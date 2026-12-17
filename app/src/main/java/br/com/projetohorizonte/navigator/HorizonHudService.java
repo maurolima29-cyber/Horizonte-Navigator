@@ -16,6 +16,7 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.location.Location;
+import android.location.GnssStatus;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
@@ -35,14 +36,14 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private static final String CHANNEL_ID = "horizonte_hud";
     private WindowManager windowManager;
     private View hudView;
-    private TextView speedText, headingText, gpsText, positionText, altitudeText, destinationText, distanceText;
+    private TextView speedText, headingText, gpsText, gnssText, positionText, altitudeText, destinationText, distanceText;
     private Location lastLocation;
     private LinearLayout detailsContainer;
     private TextView compactToggle;
     private boolean compactMode;
     private LocationManager locationManager;
     private SensorManager sensorManager;
-    private boolean locationStarted;
+    private boolean locationStarted;\n    private GnssStatus.Callback gnssStatusCallback;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -128,7 +129,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         detailsContainer.setOrientation(LinearLayout.VERTICAL);
         speedText = instrument(detailsContainer, "VELOCIDADE", "-- km/h");
         headingText = instrument(detailsContainer, "RUMO", "---°");
-        gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");
+        gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");\n        gnssText = instrument(detailsContainer, "GNSS", "Satélites aguardando");
         positionText = instrument(detailsContainer, "POSIÇÃO", "Aguardando coordenadas");
         altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
         destinationText = instrument(detailsContainer, "DESTINO", "Nenhum local compartilhado");
@@ -203,6 +204,24 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         if (rotation != null) sensorManager.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI);
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             try {
+                if (Build.VERSION.SDK_INT >= 24) {
+                    gnssStatusCallback = new GnssStatus.Callback() {
+                        @Override public void onSatelliteStatusChanged(GnssStatus status) {
+                            int visible = status.getSatelliteCount();
+                            int used = 0;
+                            for (int i = 0; i < visible; i++) if (status.usedInFix(i)) used++;
+                            if (gnssText != null) gnssText.setText("GNSS  " + visible
+                                    + " visíveis  •  " + used + " usados no fix");
+                        }
+                        @Override public void onStarted() {
+                            if (gnssText != null) gnssText.setText("GNSS  buscando satélites");
+                        }
+                        @Override public void onStopped() {
+                            if (gnssText != null) gnssText.setText("GNSS  sinal interrompido");
+                        }
+                    };
+                    locationManager.registerGnssStatusCallback(gnssStatusCallback);
+                }
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1f, this);
                 locationStarted = true;
                 Location last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
