@@ -104,3 +104,18 @@ Limitação importante: estes testes de padrão não substituem execução do ap
 - Artefato: ID `17135569175`, 18.724.995 bytes. Package `br.com.projetohorizonte.navigator.test9`, versionName `0.4.9-dev`, minSdk 23, targetSdk 30. Assinatura APK v1/v2 e verificações do workflow aprovadas.
 - SHA-256 do APK extraído: `4e1ee8924167a1b827cb70b97ffabbe089ddfbb6a255c68f8ffef9bc4aeec2a5`.
 - **Pendente:** teste físico no Android 11, especialmente confirmar se o domínio do link compartilhado realmente redireciona para uma URL com coordenadas. A expansão depende da resposta real do Google e da conectividade.
+
+
+## Teste físico e correção orientada pela captura (17/12/2026)
+
+Captura fornecida pelo usuário confirma que o Google Maps permaneceu visível e o HUD flutuante funcionou no aparelho: posição, precisão GPS, rumo e altitude foram exibidos. O compartilhamento também entregou o nome/endereço do destino (“R. Alm. Saddock de Sá - Ipanema, Rio de Janeiro - RJ, 22411-040”), mas não entregou coordenadas reconhecíveis; por isso o cálculo de distância direta/azimute não ocorreu.
+
+Correções aplicadas:
+- HostActivity: quando o conteúdo compartilhado não contém coordenadas, tenta expandir links curtos reconhecidos e, como fallback, geocodificar o endereço/texto do local com o serviço Android Geocoder em thread de fundo. Se o serviço não estiver disponível ou não localizar o endereço, mantém a indisponibilidade explícita. Não há API paga nem chave.
+- HorizonHudService: mensagem agora diferencia destino sem coordenadas de ausência de sinal GPS.
+- Commits: 1c02420df6e978c6b736361ca5c1d62227d4937c e 8eccae7e92e00f1c21638cd46b2eeb5aa6fb62cf.
+
+Validação ainda necessária:
+- CI/build Android para os commits acima.
+- Teste no Android 11 com novo APK: compartilhar endereço e verificar se coordenadas são obtidas; confirmar distância/azimute.
+- Geocoder é dependente do serviço/rede do dispositivo; o teste local de código não comprova disponibilidade do backend no aparelho.
