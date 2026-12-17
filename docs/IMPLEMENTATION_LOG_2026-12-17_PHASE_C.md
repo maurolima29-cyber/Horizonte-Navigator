@@ -50,3 +50,18 @@ Diretriz de continuidade solicitada pelo usuário em 17/12/2026:
 
 Limite operacional: a retomada só pode ocorrer quando uma nova interação/sessão for iniciada e o histórico e as ferramentas estiverem disponíveis. Não há execução autônoma durante o intervalo nem detecção garantida de retorno/bloqueio pelo assistente. O procedimento exige recuperar o estado ao receber a próxima mensagem; não autoriza afirmar que houve trabalho em segundo plano.
 
+## Segunda entrega de interação — posição e altitude no HUD
+
+Data: 17/12/2026
+Commit de implementação: `17b307e2265a6269c1d4528d9cd1066b872d9c7b`
+
+- Acrescentados campos de posição (latitude/longitude) e altitude ao painel.
+- As coordenadas são atualizadas a partir de cada localização recebida pelo Android.
+- A altitude é exibida apenas quando o provedor informa esse dado; caso contrário, permanece como indisponível.
+- Os novos campos fazem parte do contêiner de instrumentos e, portanto, também são ocultados no modo compacto.
+- A implementação foi confirmada no conteúdo do commit e na leitura posterior do arquivo no branch.
+- Workflow Android associado: run `50092058503`, ainda em fila na última consulta. Compilação e artefato desta entrega não confirmados.
+- Validação física pendente em Android 11: confirmar atualização das coordenadas, disponibilidade/indisponibilidade da altitude e comportamento do modo compacto.
+
+Próximo ciclo: após resultado do workflow, testar o APK e evoluir a interação contextual sem atribuir ao Google Maps dados internos que o app não recebe. A integração de alertas georreferenciados continuará condicionada à validação de fontes, precisão espacial, atualização e licença.
+
