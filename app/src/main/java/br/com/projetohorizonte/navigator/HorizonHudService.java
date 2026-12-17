@@ -36,6 +36,9 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private WindowManager windowManager;
     private View hudView;
     private TextView speedText, headingText, gpsText;
+    private LinearLayout detailsContainer;
+    private TextView compactToggle;
+    private boolean compactMode;
     private LocationManager locationManager;
     private SensorManager sensorManager;
     private boolean locationStarted;
@@ -96,6 +99,15 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         title.setTextSize(11);
         title.setTypeface(null, 1);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        compactToggle = new TextView(this);
+        compactToggle.setText("−");
+        compactToggle.setTextSize(18);
+        compactToggle.setTextColor(Color.rgb(91, 222, 248));
+        compactToggle.setGravity(Gravity.CENTER);
+        compactToggle.setContentDescription("Recolher ou expandir painel");
+        compactToggle.setOnClickListener(v -> toggleCompactMode());
+        header.addView(compactToggle, new LinearLayout.LayoutParams(36, 34));
+
         TextView close = new TextView(this);
         close.setText("×");
         close.setTextSize(20);
@@ -110,12 +122,15 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         header.addView(close, new LinearLayout.LayoutParams(36, 34));
         panel.addView(header);
 
-        speedText = instrument(panel, "VELOCIDADE", "-- km/h");
-        headingText = instrument(panel, "RUMO", "---°");
-        gpsText = instrument(panel, "GPS", "Aguardando sinal");
+        detailsContainer = new LinearLayout(this);
+        detailsContainer.setOrientation(LinearLayout.VERTICAL);
+        speedText = instrument(detailsContainer, "VELOCIDADE", "-- km/h");
+        headingText = instrument(detailsContainer, "RUMO", "---°");
+        gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");
+        panel.addView(detailsContainer);
 
         TextView dragHint = new TextView(this);
-        dragHint.setText("Arraste pelo cabeçalho • × fechar");
+        dragHint.setText("Arraste pelo cabeçalho • − recolher • × fechar");
         dragHint.setTextColor(Color.LTGRAY);
         dragHint.setTextSize(8);
         panel.addView(dragHint);
@@ -153,6 +168,18 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         hudView = panel;
         try { windowManager.addView(hudView, params); }
         catch (Exception e) { stopSelf(); }
+    }
+
+    private void toggleCompactMode() {
+        compactMode = !compactMode;
+        if (detailsContainer != null) {
+            detailsContainer.setVisibility(compactMode ? View.GONE : View.VISIBLE);
+        }
+        if (compactToggle != null) {
+            compactToggle.setText(compactMode ? "+" : "−");
+            compactToggle.setContentDescription(compactMode
+                    ? "Expandir painel" : "Recolher painel");
+        }
     }
 
     private TextView instrument(LinearLayout parent, String label, String initial) {
