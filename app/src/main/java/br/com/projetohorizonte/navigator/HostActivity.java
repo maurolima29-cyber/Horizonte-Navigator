@@ -50,7 +50,7 @@ public class HostActivity extends Activity {
         }
         shared = shared.trim();
         double[] coordinates = extractCoordinates(shared);
-        String label = shared.replaceAll("https?://\\\\S+", " ").replaceAll("\\\\s+", " ").trim();
+        String label = shared.replaceAll("https?://\\S+", " ").replaceAll("\\s+", " ").trim();
         if (label.isEmpty()) label = coordinates == null ? shared : "Local compartilhado pelo Google Maps";
         if (label.length() > 100) label = label.substring(0, 97) + "...";
 
@@ -75,9 +75,9 @@ public class HostActivity extends Activity {
 
     private double[] extractCoordinates(String value) {
         String[] patterns = {
-                "@(-?\\\\d{1,2}(?:\\\\.\\\\d+)?),\\\\s*(-?\\\\d{1,3}(?:\\\\.\\\\d+)?)",
-                "!3d(-?\\\\d{1,2}(?:\\\\.\\\\d+)?)!4d(-?\\\\d{1,3}(?:\\\\.\\\\d+)?)",
-                "(-?\\\\d{1,2}\\\\.\\\\d+)\\\\s*,\\\\s*(-?\\\\d{1,3}\\\\.\\\\d+)"
+                "@(-?[0-9]{1,2}(?:\\.[0-9]+)?),\\s*(-?[0-9]{1,3}(?:\\.[0-9]+)?)",
+                "!3d(-?[0-9]{1,2}(?:\\.[0-9]+)?)!4d(-?[0-9]{1,3}(?:\\.[0-9]+)?)",
+                "(-?[0-9]{1,2}\\.[0-9]+)\\s*,\\s*(-?[0-9]{1,3}\\.[0-9]+)"
         };
         for (String expression : patterns) {
             Matcher matcher = Pattern.compile(expression).matcher(value);
