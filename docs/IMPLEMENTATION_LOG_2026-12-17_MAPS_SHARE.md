@@ -58,3 +58,22 @@ Criar um canal explícito de entrada de um local/destino compartilhado pelo Goog
 ## Próxima ação
 
 Aguardar o workflow 113; corrigir qualquer erro de compilação, gerar novo APK e repetir CI. Só depois solicitar teste físico no Android 11. Não declarar a integração concluída antes desse teste.
+
+
+## Revisão adicional antes do teste no aparelho (17/12/2026)
+
+Após inspecionar o APK da execução 113, foi identificada uma falha lógica que a compilação não detecta: as expressões regulares tinham escape duplicado, então não reconheciam dígitos/coordenadas em execução. Corrigido em `a04cca5fb6d666bc69f6dfc998fff86293dfd34e`.
+
+Melhorias adicionais:
+- Extrair o nome do lugar do segmento `/place/` de URLs completas do Google Maps, quando disponível (commit `c6d513f095fc6ffd6a639aaa309459d331ba8292`).
+- Renomear o indicador para `DISTÂNCIA DIRETA / AZIMUTE`, deixando claro que não é distância nem instrução da rota rodoviária (commit `6e11cfbfc3b653025272c0737a8ee8e0b3ab04fe`).
+- Simplificar o texto de fallback para links sem nome interpretável (commit `35efcfd4ab3079885f08b8c84cd7c00201188201`).
+
+Testes locais de padrão (validação lógica independente do Android):
+- URL completa com `@lat,lon`: reconhecida.
+- URL com `!3dlat!4dlon`: reconhecida.
+- Par decimal latitude/longitude no texto: reconhecido.
+- Link curto sem coordenadas: corretamente não gera coordenadas.
+- Texto aleatório sem coordenadas: corretamente não gera coordenadas.
+
+Limitação importante: estes testes de padrão não substituem execução do app Android. O APK da execução 113 (commit anterior à correção) passou CI, mas não deve ser usado como versão final da integração. A versão candidata válida deve ser gerada pelo workflow do HEAD mais recente (commit `35efcfd4ab3079885f08b8c84cd7c00201188201` ou posterior), com assinatura e metadados novamente verificados.
