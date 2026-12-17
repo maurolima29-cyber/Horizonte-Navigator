@@ -78,3 +78,12 @@ Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENT
 - Artefato GitHub: 17143918492 (HorizonteNavigator-development-validation), APK extraído e verificado no ambiente de trabalho.
 - APK entregue: Horizonte-Navigator-0.4.11-dev-MapsShare-Fix.apk; SHA-256 92ce24a749b91bd2288ddf8bfeb02f05535a27bc9d463d009717e169697051b4.
 - Correção de matcher URL e extração de parâmetros query incluída. Build aprovado não substitui o novo teste físico: ainda é necessário compartilhar o mesmo local do Google Maps e confirmar coordenadas, distância e azimute no HUD.
+
+
+## Teste físico aprovado — compartilhamento Google Maps (17/12/2026)
+- Captura do usuário após instalar o APK 0.4.11-dev confirma que o Horizonte recebeu e interpretou o destino “R. Alm. Saddock de Sá - Ipanema, Rio de Janeiro - RJ, 22411-040”.
+- HUD exibiu posição atual -22.86337, -43.26768; precisão GPS aproximada ±7 m; velocidade 1 km/h; rumo 191°; distância direta 14,6 km; azimute 153°.
+- Resultado: compartilhamento Google Maps → Horizonte, obtenção de coordenadas do destino e cálculo de distância direta/azimute aprovados em teste real no aparelho.
+- Limite funcional: 14,6 km é distância em linha reta, não distância/tempo por ruas. O azimute 153° é direção geográfica direta ao destino, não instrução de navegação viária.
+- Observação separada: altitude mostrada nesta captura foi -10 m; deve ser investigada em etapa de calibração/qualidade GNSS, sem invalidar o teste de compartilhamento.
+- A integração Maps Share (recebimento do destino, coordenadas, distância direta e azimute) está validada no aparelho. Navegação viária curva a curva e cálculo de rota não foram comprovados por esta captura.
