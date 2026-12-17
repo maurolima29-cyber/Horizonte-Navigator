@@ -90,3 +90,17 @@ Limitação importante: estes testes de padrão não substituem execução do ap
 - SHA-256 do APK extraído: `fac629fec8a713d09b27c676a05572872af4b27a03e6390ff99aaee9627fc5a4`.
 - Testes de padrão executados em Java local: três formatos com coordenadas reconhecidos e dois casos sem coordenadas corretamente rejeitados.
 - **Pendente para encerrar:** instalação e teste físico pelo usuário no Android 11. Sem isso, a integração não deve ser declarada validada em aparelho.
+
+
+## Resolução de links curtos — etapa adicional (17/12/2026)
+
+- Implementada tentativa de expansão de links `maps.app.goo.gl` e `goo.gl` via HTTPS, seguindo redirecionamentos HTTP, com timeouts de 8 segundos e sem chave/API paga.
+- A tentativa ocorre em thread separada; a tela não fica bloqueada.
+- Se o redirecionamento levar a uma URL com coordenadas reconhecíveis, o destino é atualizado e o HUD poderá calcular distância direta/azimute.
+- Se a rede falhar, o link não redirecionar ou a URL final não trouxer coordenadas, o Horizonte preserva e exibe o link recebido e informa a limitação. Não inventa coordenadas.
+- O matcher de URL foi revisado e corrigido para o escape Java correto em `b1e19e00bc7b8a3f4a9ae8d05d896fd30997a075`.
+- Teste local Java do matcher de URL: link curto extraído corretamente, removendo pontuação final.
+- Workflow 127: `50095688940`, concluído com sucesso no commit `b1e19e00bc7b8a3f4a9ae8d05d896fd30997a075`.
+- Artefato: ID `17135569175`, 18.724.995 bytes. Package `br.com.projetohorizonte.navigator.test9`, versionName `0.4.9-dev`, minSdk 23, targetSdk 30. Assinatura APK v1/v2 e verificações do workflow aprovadas.
+- SHA-256 do APK extraído: `4e1ee8924167a1b827cb70b97ffabbe089ddfbb6a255c68f8ffef9bc4aeec2a5`.
+- **Pendente:** teste físico no Android 11, especialmente confirmar se o domínio do link compartilhado realmente redireciona para uma URL com coordenadas. A expansão depende da resposta real do Google e da conectividade.
