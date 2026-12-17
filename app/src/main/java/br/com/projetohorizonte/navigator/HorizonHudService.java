@@ -132,7 +132,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         positionText = instrument(detailsContainer, "POSIÇÃO", "Aguardando coordenadas");
         altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
         destinationText = instrument(detailsContainer, "DESTINO", "Nenhum local compartilhado");
-        distanceText = instrument(detailsContainer, "DISTÂNCIA / DIREÇÃO", "--");
+        distanceText = instrument(detailsContainer, "DISTÂNCIA DIRETA / AZIMUTE", "--");
         panel.addView(detailsContainer);
 
         TextView dragHint = new TextView(this);
@@ -231,12 +231,12 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         boolean hasCoordinates = prefs.getBoolean("destination_has_coordinates", false);
         if (label == null || label.trim().isEmpty()) {
             destinationText.setText("DESTINO  Nenhum local compartilhado");
-            distanceText.setText("DISTÂNCIA / DIREÇÃO  --");
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  --");
             return;
         }
         destinationText.setText("DESTINO  " + label);
         if (!hasCoordinates || lastLocation == null) {
-            distanceText.setText("DISTÂNCIA / DIREÇÃO  indisponível sem coordenadas ou GPS");
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  indisponível sem coordenadas ou GPS");
             return;
         }
         try {
@@ -249,9 +249,9 @@ public class HorizonHudService extends Service implements LocationListener, Sens
                     ? String.format(Locale.getDefault(), "%.1f km", result[0] / 1000f)
                     : String.format(Locale.getDefault(), "%.0f m", result[0]);
             String bearing = String.format(Locale.getDefault(), "%03.0f°", (result[1] + 360f) % 360f);
-            distanceText.setText("DISTÂNCIA / DIREÇÃO  " + distance + "  •  " + bearing);
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  " + distance + "  •  " + bearing);
         } catch (Exception ignored) {
-            distanceText.setText("DISTÂNCIA / DIREÇÃO  coordenadas inválidas");
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  coordenadas inválidas");
         }
     }
 
