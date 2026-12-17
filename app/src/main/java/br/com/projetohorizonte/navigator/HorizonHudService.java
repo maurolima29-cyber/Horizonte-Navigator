@@ -235,8 +235,12 @@ public class HorizonHudService extends Service implements LocationListener, Sens
             return;
         }
         destinationText.setText("DESTINO  " + label);
-        if (!hasCoordinates || lastLocation == null) {
-            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  indisponível sem coordenadas ou GPS");
+        if (!hasCoordinates) {
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  aguardando coordenadas do destino");
+            return;
+        }
+        if (lastLocation == null) {
+            distanceText.setText("DISTÂNCIA DIRETA / AZIMUTE  aguardando sinal GPS");
             return;
         }
         try {
