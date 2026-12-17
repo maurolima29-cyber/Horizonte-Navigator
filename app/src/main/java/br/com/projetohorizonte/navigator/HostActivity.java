@@ -16,6 +16,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Tela principal do Horizonte: centro de comando periférico.
@@ -30,6 +32,64 @@ public class HostActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         buildHome();
+        handleIncomingShare(getIntent());
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIncomingShare(intent);
+    }
+
+    private void handleIncomingShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String shared = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if (shared == null || shared.trim().isEmpty()) {
+            if (status != null) status.setText("COMPARTILHAMENTO RECEBIDO SEM TEXTO.");
+            return;
+        }
+        shared = shared.trim();
+        double[] coordinates = extractCoordinates(shared);
+        String label = shared.replaceAll("https?://\\\\S+", " ").replaceAll("\\\\s+", " ").trim();
+        if (label.isEmpty()) label = coordinates == null ? shared : "Local compartilhado pelo Google Maps";
+        if (label.length() > 100) label = label.substring(0, 97) + "...";
+
+        android.content.SharedPreferences prefs = getSharedPreferences("horizonte_context", MODE_PRIVATE);
+        android.content.SharedPreferences.Editor edit = prefs.edit();
+        edit.putString("destination_label", label);
+        edit.putString("destination_raw", shared);
+        edit.putBoolean("destination_has_coordinates", coordinates != null);
+        if (coordinates != null) {
+            edit.putString("destination_latitude", Double.toString(coordinates[0]));
+            edit.putString("destination_longitude", Double.toString(coordinates[1]));
+        } else {
+            edit.remove("destination_latitude");
+            edit.remove("destination_longitude");
+        }
+        edit.apply();
+        if (status != null) status.setText(coordinates == null
+                ? "DESTINO RECEBIDO  •  coordenadas não identificadas; confira o local compartilhado."
+                : "DESTINO RECEBIDO  •  coordenadas reconhecidas; ative o HUD para ver distância e direção.");
+        Toast.makeText(this, "Destino recebido pelo Horizonte.", Toast.LENGTH_LONG).show();
+    }
+
+    private double[] extractCoordinates(String value) {
+        String[] patterns = {
+                "@(-?\\\\d{1,2}(?:\\\\.\\\\d+)?),\\\\s*(-?\\\\d{1,3}(?:\\\\.\\\\d+)?)",
+                "!3d(-?\\\\d{1,2}(?:\\\\.\\\\d+)?)!4d(-?\\\\d{1,3}(?:\\\\.\\\\d+)?)",
+                "(-?\\\\d{1,2}\\\\.\\\\d+)\\\\s*,\\\\s*(-?\\\\d{1,3}\\\\.\\\\d+)"
+        };
+        for (String expression : patterns) {
+            Matcher matcher = Pattern.compile(expression).matcher(value);
+            if (matcher.find()) {
+                try {
+                    double lat = Double.parseDouble(matcher.group(1));
+                    double lon = Double.parseDouble(matcher.group(2));
+                    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) return new double[]{lat, lon};
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        return null;
     }
 
     private void buildHome() {
