@@ -127,3 +127,12 @@ Validação ainda necessária:
 - Corrigido em HostActivity: matcher URL usa agora o escape Java correto; extractPlaceLabel também tenta ler q/query/destination da URL expandida. Ajustado escape da expressão que distingue uma query de coordenadas.
 - Commits: fe05db5c2adaad0b2d2185bace3780cc4edfc0f7 e c8775802102720db93a47d272d4d35dea02d5273.
 - **Pendente:** CI/build após esta correção; em seguida novo APK e teste físico para confirmar redirecionamento e cálculo. O build Geocoder anterior não corrigia o matcher que impedia o link curto de ser processado.
+
+
+## Teste físico aprovado — compartilhamento Google Maps (17/12/2026)
+- Captura do usuário após instalar o APK 0.4.11-dev confirma que o Horizonte recebeu e interpretou o destino “R. Alm. Saddock de Sá - Ipanema, Rio de Janeiro - RJ, 22411-040”.
+- HUD exibiu posição atual -22.86337, -43.26768; precisão GPS aproximada ±7 m; velocidade 1 km/h; rumo 191°; distância direta 14,6 km; azimute 153°.
+- Resultado: compartilhamento Google Maps → Horizonte, obtenção de coordenadas do destino e cálculo de distância direta/azimute aprovados em teste real no aparelho.
+- Limite funcional: 14,6 km é distância em linha reta, não distância/tempo por ruas. O azimute 153° é direção geográfica direta ao destino, não instrução de navegação viária.
+- Observação separada: altitude mostrada nesta captura foi -10 m; deve ser investigada em etapa de calibração/qualidade GNSS, sem invalidar o teste de compartilhamento.
+- A integração Maps Share (recebimento do destino, coordenadas, distância direta e azimute) está validada no aparelho. Navegação viária curva a curva e cálculo de rota não foram comprovados por esta captura.
