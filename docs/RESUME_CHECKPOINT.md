@@ -71,3 +71,10 @@ Diário atualizado com a falha de escape encontrada e corrigida: `docs/IMPLEMENT
 - Corrigido em HostActivity: matcher URL usa agora o escape Java correto; extractPlaceLabel também tenta ler q/query/destination da URL expandida. Ajustado escape da expressão que distingue uma query de coordenadas.
 - Commits: fe05db5c2adaad0b2d2185bace3780cc4edfc0f7 e c8775802102720db93a47d272d4d35dea02d5273.
 - **Pendente:** CI/build após esta correção; em seguida novo APK e teste físico para confirmar redirecionamento e cálculo. O build Geocoder anterior não corrigia o matcher que impedia o link curto de ser processado.
+
+
+## Build da correção do link curto — 17/12/2026
+- Workflow run 50115264244 concluído com sucesso; todas as etapas do job build passaram, incluindo assinatura, metadados e verificação de ausência de Accessibility Service.
+- Artefato GitHub: 17143918492 (HorizonteNavigator-development-validation), APK extraído e verificado no ambiente de trabalho.
+- APK entregue: Horizonte-Navigator-0.4.11-dev-MapsShare-Fix.apk; SHA-256 92ce24a749b91bd2288ddf8bfeb02f05535a27bc9d463d009717e169697051b4.
+- Correção de matcher URL e extração de parâmetros query incluída. Build aprovado não substitui o novo teste físico: ainda é necessário compartilhar o mesmo local do Google Maps e confirmar coordenadas, distância e azimute no HUD.
