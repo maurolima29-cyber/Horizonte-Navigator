@@ -35,7 +35,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private static final String CHANNEL_ID = "horizonte_hud";
     private WindowManager windowManager;
     private View hudView;
-    private TextView speedText, headingText, gpsText;
+    private TextView speedText, headingText, gpsText, positionText, altitudeText;
     private LinearLayout detailsContainer;
     private TextView compactToggle;
     private boolean compactMode;
@@ -127,6 +127,8 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         speedText = instrument(detailsContainer, "VELOCIDADE", "-- km/h");
         headingText = instrument(detailsContainer, "RUMO", "---°");
         gpsText = instrument(detailsContainer, "GPS", "Aguardando sinal");
+        positionText = instrument(detailsContainer, "POSIÇÃO", "Aguardando coordenadas");
+        altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
         panel.addView(detailsContainer);
 
         TextView dragHint = new TextView(this);
@@ -210,6 +212,10 @@ public class HorizonHudService extends Service implements LocationListener, Sens
                 (location.hasSpeed() ? String.format(Locale.getDefault(), "%.0f km/h", location.getSpeed() * 3.6f) : "-- km/h"));
         if (gpsText != null) gpsText.setText("GPS  " +
                 (location.hasAccuracy() ? String.format(Locale.getDefault(), "±%.0f m", location.getAccuracy()) : "fix ativo"));
+        if (positionText != null) positionText.setText(String.format(Locale.US,
+                "POSIÇÃO  %.5f, %.5f", location.getLatitude(), location.getLongitude()));
+        if (altitudeText != null) altitudeText.setText("ALTITUDE  " +
+                (location.hasAltitude() ? String.format(Locale.getDefault(), "%.0f m", location.getAltitude()) : "Indisponível"));
     }
 
     @Override public void onSensorChanged(SensorEvent event) {
