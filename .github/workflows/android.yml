@@ -26,6 +26,16 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
+      - name: Verify security analyzer and contextual weather wiring
+        run: |
+          grep -q "class SecurityRouteAnalyzer" app/src/main/java/br/com/projetohorizonte/navigator/SecurityRouteAnalyzer.java
+          grep -q "Dados ausentes não significam risco zero" app/src/main/java/br/com/projetohorizonte/navigator/SecurityRouteAnalyzer.java
+          grep -q "sourceCoverageFraction" app/src/main/java/br/com/projetohorizonte/navigator/SecurityRouteAnalyzer.java
+          grep -q "WeatherClient.fetch" app/src/main/java/br/com/projetohorizonte/navigator/HorizonHudService.java
+          grep -q "WEATHER_REFRESH_MS" app/src/main/java/br/com/projetohorizonte/navigator/HorizonHudService.java
+          grep -q "mainHandler.post" app/src/main/java/br/com/projetohorizonte/navigator/HorizonHudService.java
+          grep -q "api.open-meteo.com/v1/forecast" app/src/main/java/br/com/projetohorizonte/navigator/WeatherClient.java
+          grep -q "android.permission.INTERNET" app/src/main/AndroidManifest.xml
       - name: Verify APK signature, package metadata, and no Accessibility service
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
