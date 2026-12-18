@@ -64,3 +64,20 @@ Não presumir que páginas públicas ofereçam API, dados em tempo real ou coord
 - Alertas não bloqueiam mapa, GPS ou instruções de navegação.
 - Motorista mantém a decisão de aceitar uma rota alternativa.
 - Compatibilidade e estabilidade verificadas no Android 11.
+
+
+## Limites já confirmados nas fontes oficiais (18/12/2026)
+
+- O ISP Conecta informa que seus indicadores derivam dos registros de ocorrência da Polícia Civil e são atualizados trimestralmente após erratas.
+- O ISP esclarece que a divulgação mensal ocorre por áreas de batalhão, delegacia e regiões integradas de segurança pública. Microdados podem ser solicitados por bairro.
+- A localização georreferenciada exata do acontecimento é classificada como reservada e de uso restrito das forças de segurança. Portanto, o aplicativo não pode prometer mapa público de crimes por endereço ou coordenada exata com base nesses dados.
+- Consequência para o produto: os dados públicos do ISP devem alimentar estatísticas históricas por área/bairro, com a granularidade declarada. Alertas de ocorrência pontual em tempo real exigem outra fonte oficial aberta e verificável; não podem ser inferidos do ISP Conecta.
+- A periodicidade trimestral impede chamar esses indicadores de “tempo real”. A interface deve mostrar o período de referência e a data de atualização.
+
+Fontes oficiais consultadas:
+- ISPDados: https://www.ispdados.rj.gov.br/
+- ISP Conecta: https://www.ispconecta.rj.gov.br/
+- Perguntas frequentes do ISP: https://www.rj.gov.br/isp/node/127
+- Nota metodológica: https://www.ispdados.rj.gov.br/metodDivulDados.html
+
+A classe `SecurityRouteAnalyzer` é, nesta fase, apenas o núcleo para ocorrências pontuais georreferenciadas provenientes de feed legalmente acessível. Ela não deve receber estatísticas agregadas por bairro como se fossem coordenadas individuais. A etapa seguinte precisa implementar um modelo espacial separado para áreas administrativas/bairros e manter a distinção visual entre estatística territorial e ocorrência pontual.
