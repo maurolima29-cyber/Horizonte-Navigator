@@ -21,6 +21,9 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -33,9 +36,10 @@ import java.util.Locale;
 
 public class HorizonHudService extends Service implements LocationListener, SensorEventListener {
     private static final String CHANNEL_ID = "horizonte_hud";
+    private static final long WEATHER_REFRESH_MS = 15L * 60L * 1000L;
     private WindowManager windowManager;
     private View hudView;
-    private TextView speedText, headingText, gpsText, gnssText, positionText, altitudeText, destinationText, distanceText;
+    private TextView speedText, headingText, gpsText, gnssText, positionText, altitudeText, destinationText, distanceText, weatherText;
     private Location lastLocation;
     private LinearLayout detailsContainer;
     private TextView compactToggle;
@@ -44,6 +48,10 @@ public class HorizonHudService extends Service implements LocationListener, Sens
     private SensorManager sensorManager;
     private boolean locationStarted;
     private GnssStatus.Callback gnssStatusCallback;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private long lastWeatherRequestAt;
+    private double lastWeatherLatitude = Double.NaN;
+    private double lastWeatherLongitude = Double.NaN;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -135,6 +143,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
         altitudeText = instrument(detailsContainer, "ALTITUDE", "Indisponível");
         destinationText = instrument(detailsContainer, "DESTINO", "Nenhum local compartilhado");
         distanceText = instrument(detailsContainer, "DISTÂNCIA DIRETA / AZIMUTE", "--");
+        weatherText = instrument(detailsContainer, "CLIMA", "Aguardando posição GPS");
         panel.addView(detailsContainer);
 
         TextView dragHint = new TextView(this);
@@ -252,6 +261,29 @@ public class HorizonHudService extends Service implements LocationListener, Sens
             }
         }
         refreshDestinationFromPreferences();
+        refreshWeatherIfNeeded(location);
+    }
+
+    private void refreshWeatherIfNeeded(Location location) {
+        long now = SystemClock.elapsedRealtime();
+        boolean first = lastWeatherRequestAt == 0L;
+        boolean timeElapsed = now - lastWeatherRequestAt >= WEATHER_REFRESH_MS;
+        boolean moved = false;
+        if (!Double.isNaN(lastWeatherLatitude) && !Double.isNaN(lastWeatherLongitude)) {
+            float[] distance = new float[1];
+            Location.distanceBetween(lastWeatherLatitude, lastWeatherLongitude,
+                    location.getLatitude(), location.getLongitude(), distance);
+            moved = distance[0] >= 1500f;
+        }
+        if (!first && !timeElapsed && !moved) return;
+        lastWeatherRequestAt = now;
+        lastWeatherLatitude = location.getLatitude();
+        lastWeatherLongitude = location.getLongitude();
+        if (weatherText != null) weatherText.setText("CLIMA  consultando modelo meteorológico...");
+        WeatherClient.fetch(lastWeatherLatitude, lastWeatherLongitude, summary ->
+                mainHandler.post(() -> {
+                    if (weatherText != null && hudView != null) weatherText.setText("CLIMA  " + summary);
+                }));
     }
 
     private void refreshDestinationFromPreferences() {
@@ -317,6 +349,7 @@ public class HorizonHudService extends Service implements LocationListener, Sens
             try { locationManager.unregisterGnssStatusCallback(gnssStatusCallback); } catch (Exception ignored) { }
         }
         if (sensorManager != null) sensorManager.unregisterListener(this);
+        mainHandler.removeCallbacksAndMessages(null);
         if (hudView != null && windowManager != null) {
             try { windowManager.removeView(hudView); } catch (Exception ignored) { }
         }
