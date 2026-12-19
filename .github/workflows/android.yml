@@ -26,6 +26,8 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
+      - name: Run security analyzer unit tests
+        run: gradle --no-daemon testDebugUnitTest
       - name: Verify security analyzer and contextual weather wiring
         run: |
           grep -q "class SecurityRouteAnalyzer" app/src/main/java/br/com/projetohorizonte/navigator/SecurityRouteAnalyzer.java
