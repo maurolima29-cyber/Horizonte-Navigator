@@ -7,18 +7,19 @@ android {
         applicationId 'br.com.projetohorizonte.navigator'
         minSdk 23
         targetSdk 30
-        versionCode 16
-        versionName '0.4.9-dev'
+        versionCode 18
+        versionName '0.5.1-dev'
     }
     buildTypes {
         debug {
-            applicationIdSuffix '.test9'
+            applicationIdSuffix '.test11'
             signingConfig signingConfigs.debug
         }
     }
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     // Open-source native map renderer. OpenGL variant is selected for broad Android 11 compatibility.
     implementation 'org.maplibre.gl:android-sdk-opengl:13.6.1'
 }

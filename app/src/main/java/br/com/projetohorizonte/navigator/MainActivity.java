@@ -86,6 +86,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private TextView startNavigationButton;
     private boolean cockpitVisible;
     private TextView altitudeValue;
+    private TextView securityValue;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -260,6 +261,13 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         routeSummary.setTextSize(9);
         routeSummary.setPadding(dp(2), dp(3), dp(2), dp(2));
         lowerPanel.addView(routeSummary, new LinearLayout.LayoutParams(-1, -2));
+
+        securityValue = new TextView(this);
+        securityValue.setText("SEGURANÇA • índice indisponível até conectar fonte oficial georreferenciada e referência estatística");
+        securityValue.setTextColor(Color.rgb(255, 205, 130));
+        securityValue.setTextSize(9);
+        securityValue.setPadding(dp(2), dp(3), dp(2), dp(3));
+        lowerPanel.addView(securityValue, new LinearLayout.LayoutParams(-1, -2));
 
         HorizontalScrollView alternativesScroll = new HorizontalScrollView(this);
         alternativesRow = new LinearLayout(this);
@@ -593,6 +601,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         offRouteReadings = 0;
         RoutePlanner.RouteOption route = routeOptions.get(index);
         drawRoute(route);
+        updateSecurityAssessment(route);
         routeSummary.setText(String.format(Locale.getDefault(),
                 "PRÉVIA %d • %.1f km • aproximadamente %d min",
                 index + 1, route.distanceKm, Math.round(route.durationMinutes)));
@@ -604,6 +613,30 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             nextInstruction.setText("Rota desenhada. O servidor não forneceu instruções detalhadas.");
         }
         statusValue.setText("PRÉVIA DE ROTA • NAVEGAÇÃO AINDA NÃO INICIADA");
+    }
+
+    
+    /**
+     * Exibe o resultado do analisador junto da rota. Até existir um adaptador
+     * de dados oficiais com cobertura e baseline calibrado, o índice permanece
+     * indisponível — ausência de ocorrências carregadas nunca vira risco zero.
+     */
+    private void updateSecurityAssessment(RoutePlanner.RouteOption route) {
+        if (securityValue == null || route == null) return;
+        List<SecurityRouteAnalyzer.Point> geometry = new ArrayList<>();
+        for (RoutePlanner.Point point : route.points) {
+            geometry.add(new SecurityRouteAnalyzer.Point(point.lat, point.lon));
+        }
+        SecurityRouteAnalyzer.Result result = SecurityRouteAnalyzer.analyze(
+                geometry,
+                new ArrayList<SecurityRouteAnalyzer.Occurrence>(),
+                SecurityRouteAnalyzer.DEFAULT_CORRIDOR_METERS,
+                0.0,
+                0L,
+                null,
+                System.currentTimeMillis());
+        securityValue.setText("SEGURANÇA • " + result.status
+                + " Nenhuma ocorrência foi presumida ou inventada.");
     }
 
     private void startNavigation() {
