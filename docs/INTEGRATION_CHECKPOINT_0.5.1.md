@@ -14,9 +14,15 @@ Base de código: `development/security-copilot-foundation` (commit inicial `4a67
 - Atualizado o workflow para verificar a presença do analisador de segurança, as salvaguardas de indisponibilidade de dados e a ligação do clima ao HUD.
 - Nenhuma ocorrência criminal fictícia foi adicionada.
 
-## Resultado de CI anterior confirmado
+## Resultado de CI desta integração — verificado em 19/12/2026
 
-No commit `4a67d73ffebef31f5898a13f5a2ae2761959ca4e`, o GitHub Actions concluiu com sucesso o workflow `Build Android APK` (run 50339139797), incluindo build, verificação de assinatura, metadados, ausência do serviço Accessibility antigo e publicação de artefato de desenvolvimento. Esse resultado é da branch anterior e **não** valida automaticamente esta branch de integração.
+- Branch: `development/integration-0.5.1-security-weather`.
+- HEAD verificado: `104e8ac2a0d42778013226bcba096042280480be`.
+- Workflow `Build Android APK`, run `50377105772` (push), concluído com `success` em 18/12/2026.
+- Job `build` concluído com sucesso: Checkout, Java 17, Android SDK, Gradle 8.7, `clean assembleDebug`, verificações do analisador de segurança e ligação do clima, assinatura/metadados do APK, ausência de Accessibility Service e upload do artefato.
+- Este resultado comprova compilação e verificações estáticas/estruturais da branch; não comprova instalação nem funcionamento físico no Android 11.
+- PR #1 continua aberto e não foi integrado à branch-base `development/security-copilot-foundation`.
+- Artefato é de validação interna/debug; não é APK final de distribuição.
 
 ## Divergência entre branches e decisão de integração
 
@@ -32,15 +38,15 @@ A branch `development/phase-c-context-weather` e a branch `development/security-
 - Núcleo de análise de ocorrências oficiais georreferenciadas, com deduplicação, corredor de rota, janelas de 30/90/365 dias e bloqueio do índice quando faltam cobertura, atualidade ou baseline calibrado.
 
 ### Ainda pendente
-1. Executar e inspecionar o CI desta branch 0.5.1-dev.
-2. Corrigir todo erro de compilação, lint ou verificação apontado pelo CI.
-3. Criar adaptadores de dados oficiais do ISP/Data.Rio com granularidade correta (estatísticas territoriais agregadas não podem virar pontos criminais exatos).
-4. Integrar a análise ao fluxo de seleção/início de rota e desenhar painel de segurança.
-5. Implementar um modelo separado para estatísticas por bairro/área administrativa, com fonte, período e atualização visíveis.
-6. Investigar feeds operacionais públicos autorizados para incidentes em tempo real; não presumir que páginas ou aplicativos oficiais disponibilizem API aberta.
-7. Criar testes automatizados para geometrias, deduplicação, cobertura, atualidade, ausência de dados e limites de distância.
-8. Testar no aparelho Android 11: mapa, GPS, permissões, sensores, voz, rota, recálculo, HUD, perda de rede e estabilidade prolongada.
-9. Gerar APK de validação para instalação e teste físico. Só depois preparar versão de distribuição.
+1. **Integração funcional do copiloto de segurança:** ligar `SecurityRouteAnalyzer` ao fluxo real de escolha/início de rota e criar painel com estados de dados válidos/insuficientes, fonte e período.
+2. **Modelo territorial separado:** representar estatísticas agregadas por bairro/área sem criar pinos de crimes em endereços; mostrar limites geográficos e período.
+3. **Adaptadores de dados:** catalogar ISP/Data.Rio e implementar somente conjuntos baixáveis/documentados, com licença, periodicidade, granularidade e data de atualização. Dados históricos devem continuar rotulados como históricos.
+4. **Alertas operacionais:** pesquisar feed/API oficial aberto ou autorização COR-Rio/órgãos; enquanto não houver interface autorizada, manter acesso aos canais oficiais e não simular tempo real.
+5. **Testes automatizados:** geometrias, deduplicação, cobertura, atualidade, dados vazios, dados inválidos, limites de distância, linha de base e cálculo do índice.
+6. **Roteamento:** verificar progressão automática de manobras, recálculo e comportamento quando Valhalla/Nominatim estiverem indisponíveis; avaliar alternativa GraphHopper/OSRM sem depender de instâncias públicas como SLA.
+7. **GNSS/HUD:** validar contagem de satélites, precisão vertical, valores inválidos, painel compacto/arrastável e ciclo de vida do serviço.
+8. **Android 11 físico:** mapa, GPS, permissões, sensores, voz, rota, recálculo, HUD, perda de rede e estabilidade prolongada. Esta etapa exige aparelho físico e confirmação/capturas do usuário.
+9. **Distribuição:** gerar APK final assinado de forma consistente, verificar metadados/permissões e testar instalação/atualização. APK debug não será chamado de final.
 
 ## Regras de segurança de produto
 
@@ -52,6 +58,17 @@ A branch `development/phase-c-context-weather` e a branch `development/security-
 - Serviços públicos sem SLA podem ficar indisponíveis; não prometer disponibilidade contínua.
 - APK debug/teste não é versão final de distribuição.
 
-## Próximo checkpoint
+## Próxima execução prioritária
 
-Aguardar o resultado do workflow disparado pelo commit desta branch. Se aprovado, disponibilizar o APK de desenvolvimento como artefato de validação e iniciar a etapa de integração do painel de segurança à rota. A validação em telefone físico continua obrigatória.
+1. Implementar primeiro a ligação do analisador de segurança ao fluxo de rota e os testes unitários correspondentes, sem inventar dados.
+2. Implementar o modelo territorial agregado separado e documentar a fonte efetivamente importada.
+3. Executar CI após cada alteração e inspecionar logs/artefato, não apenas o estado geral.
+4. Preparar APK de validação para o teste Android 11 quando as funções estiverem integradas.
+5. Não declarar conclusão enquanto faltar validação física; registrar exatamente o que depende do aparelho do usuário.
+
+## Registro de retomada — 19/12/2026
+
+- A retomada confirmou que a branch 0.5.1 já tem CI aprovado, contrariando o texto antigo que ainda dizia “aguardar CI”.
+- A compilação passou, mas o painel de segurança e os adaptadores oficiais ainda não estão ligados ao fluxo da rota; essa é a principal pendência de código.
+- A integração com eventos criminais em tempo real depende de feed oficial aberto/autorizado; não é tecnicamente correto fabricar essa capacidade a partir de estatísticas trimestrais.
+- Não há execução contínua em segundo plano nesta conversa. Cada ciclo de trabalho deve registrar commit, workflow, artefato e pendências verificadas.
