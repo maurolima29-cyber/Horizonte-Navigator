@@ -72,3 +72,13 @@ A branch `development/phase-c-context-weather` e a branch `development/security-
 - A compilação passou, mas o painel de segurança e os adaptadores oficiais ainda não estão ligados ao fluxo da rota; essa é a principal pendência de código.
 - A integração com eventos criminais em tempo real depende de feed oficial aberto/autorizado; não é tecnicamente correto fabricar essa capacidade a partir de estatísticas trimestrais.
 - Não há execução contínua em segundo plano nesta conversa. Cada ciclo de trabalho deve registrar commit, workflow, artefato e pendências verificadas.
+
+## Retomada de 19/12/2026 — integração visível do status de segurança
+
+- Commit de integração da interface: `c107724916b114ced20788c828e1c08fb992485b`.
+- `MainActivity` agora chama `SecurityRouteAnalyzer` ao selecionar uma rota e apresenta o estado de qualidade dos dados no painel inferior.
+- Enquanto não houver adaptador de fonte oficial georreferenciada, cobertura mínima e baseline estatístico calibrado, a interface informa explicitamente que o índice está indisponível. Não exibe zero, não inventa ocorrências e não transforma estatísticas agregadas em pontos.
+- A execução CI anterior `50499921409` concluiu com sucesso, incluindo `testDebugUnitTest`, verificação do analisador e clima, validação do APK debug e upload do artefato interno.
+- A alteração de interface está em validação na execução `50506704435`; resultado ainda pendente neste checkpoint.
+- Ainda faltam: adaptador real de dados oficiais com cobertura/linhas de tempo documentadas; baseline calibrado; validação de navegação e alertas em uso real; testes físicos Android 11; APK de distribuição assinado e validado.
+- A aprovação da compilação não equivale a teste físico nem a conclusão do produto.
